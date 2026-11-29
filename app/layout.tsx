@@ -1,16 +1,19 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
-import DynamicFavicon from '@/components/dynamic-favicon'
-import './globals.css'
+import type { Metadata } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
+import Navbar from '@/components/navbar';
+import Footer from '@/components/footer';
+import DynamicFavicon from '@/components/dynamic-favicon';
+import ServerStatusBanner from '@/components/server-status-banner';
+import { ThemeBrandProvider } from '@/components/theme-brand-provider';
+import './globals.css';
 
-const _geist = Geist({ subsets: ["latin"] });
-const _geistMono = Geist_Mono({ subsets: ["latin"] });
+const _geist = Geist({ subsets: ['latin'] });
+const _geistMono = Geist_Mono({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'ARQUITECTURA - UPEA',
-  description: 'CONSTRUYENDO TU FUTURO',
-  generator: 'v0.app',
+  title: 'ÁREA DE CIENCIAS Y ARTES - UPEA',
+  description: 'Universidad Pública de El Alto · Decanatura de Ciencias y Artes',
   icons: {
     icon: [
       {
@@ -28,20 +31,25 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-icon.png',
   },
-}
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="scroll-smooth">
-      <body className="font-sans antialiased bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100">
-        <DynamicFavicon />
-        {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+    <html lang="es" className="scroll-smooth" suppressHydrationWarning>
+      <body className="font-sans antialiased bg-background text-foreground min-h-screen flex flex-col transition-colors duration-300">
+        <ThemeBrandProvider>
+          <DynamicFavicon />
+          <ServerStatusBanner />
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          {process.env.NODE_ENV === 'production' && <Analytics />}
+        </ThemeBrandProvider>
       </body>
     </html>
-  )
+  );
 }

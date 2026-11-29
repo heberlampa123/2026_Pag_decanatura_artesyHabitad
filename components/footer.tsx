@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { 
+import Link from 'next/link';
+import {
   Facebook,
   Twitter,
   Youtube,
@@ -9,49 +10,48 @@ import {
   Mail,
   MapPin,
   ArrowUp,
-  ChevronRight,
-  GraduationCap,
-  Clock
+  Clock,
+  ExternalLink,
 } from 'lucide-react';
 import { api, utils } from '@/lib/api';
- 
+
 const navLinks = [
-  { name: 'Inicio', href: '#inicio' },
-  { name: 'Sobre Nosotros', href: '#about' },
-  { name: 'Ofertas Académicas', href: '#projects' },
-  { name: 'Autoridades', href: '#team' },
-  { name: 'Contacto', href: '#contacto' }
+  { name: 'Inicio', href: '/' },
+  { name: 'Sobre Nosotros', href: '/nosotros' },
+  { name: 'Carreras del Área', href: '/carreras' },
+  { name: 'Convocatorias', href: '/convocatorias' },
+  { name: 'Cursos y Seminarios', href: '/cursos' },
+  { name: 'Publicaciones y Gacetas', href: '/publicaciones' },
+  { name: 'Eventos Institucionales', href: '/eventos' },
+  { name: 'Contacto', href: '/contacto' },
+];
+
+const upeaLinks = [
+  { name: 'Portal Central UPEA', href: 'https://www.upea.bo/' },
+  { name: 'Dirección U-TIC', href: 'https://utic.upea.bo/' },
+  { name: 'Convocatorias UPEA', href: 'https://convocatorias.upea.bo/' },
+  { name: 'Biblioteca Central', href: 'https://www.upea.bo/' },
 ];
 
 export default function Footer() {
   const [institucion, setInstitucion] = useState<any>(null);
-  const [colors, setColors] = useState({ 
-    primario: '#10b981', 
-    secundario: '#f59e0b', 
-    terciario: '#06b6d4' 
-  });
 
   useEffect(() => {
+    let isMounted = true;
     const cargar = async () => {
       try {
         const data = await api.institution.getCurrentPrincipal();
-        setInstitucion(data);
-        
-        if (data.colorinstitucion?.[0]) {
-          const c = data.colorinstitucion[0];
-
-          setColors({
-            primario: c.color_primario,
-            secundario: c.color_secundario,
-            terciario: c.color_terciario
-          });
+        if (isMounted) {
+          setInstitucion(data);
         }
       } catch (error) {
         console.error('Error cargando footer:', error);
       }
     };
-
     cargar();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const scrollToTop = () => {
@@ -60,359 +60,229 @@ export default function Footer() {
 
   if (!institucion) return null;
 
+  const currentYear = new Date().getFullYear();
+
   return (
-    <footer className="relative overflow-hidden bg-white pt-20 pb-8">
-      
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `
-              linear-gradient(135deg, ${colors.primario}22 0%, rgba(255,255,255,0.82) 38%, ${colors.terciario}22 100%)
-            `,
-          }}
-        />
- 
-        <div className="absolute inset-0 overflow-hidden">
-          <div
-            className="absolute left-1/2 top-[-14rem] h-[34rem] w-[46rem] origin-top -translate-x-[88%] -rotate-[25deg] rounded-full blur-[80px] opacity-75"
-            style={{
-              background: `linear-gradient(180deg, ${colors.primario}99 0%, ${colors.secundario}55 45%, transparent 80%)`,
-            }}
-          />
-
-          <div
-            className="absolute left-1/2 top-[-14rem] h-[34rem] w-[46rem] origin-top -translate-x-[12%] rotate-[25deg] rounded-full blur-[80px] opacity-75"
-            style={{
-              background: `linear-gradient(180deg, ${colors.terciario}99 0%, ${colors.primario}55 45%, transparent 80%)`,
-            }}
-          />
-
-          <div
-            className="absolute left-1/2 top-[5%] h-[24rem] w-[24rem] -translate-x-1/2 rounded-full blur-[90px] opacity-45"
-            style={{
-              background: `radial-gradient(circle, ${colors.secundario}80 0%, ${colors.primario}35 42%, transparent 72%)`,
-            }}
-          />
-        </div>
-
-        <div className="absolute inset-0 bg-white/42" />
- 
-        <div className="absolute inset-0 opacity-[0.045] bg-[linear-gradient(rgba(15,23,42,0.45)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.45)_1px,transparent_1px)] bg-[size:64px_64px]" />
- 
-        <div
-          className="absolute top-0 left-0 w-full h-[3px]"
-          style={{
-            background: `linear-gradient(90deg, transparent, ${colors.primario}, ${colors.secundario}, ${colors.terciario}, transparent)`,
-            boxShadow: `0 0 24px ${colors.primario}45`,
-          }}
-        />
- 
-        <div className="absolute left-8 top-8 w-12 h-12 border-l-2 border-t-2 border-slate-400/40" />
-        <div className="absolute right-8 top-8 w-12 h-12 border-r-2 border-t-2 border-slate-400/40" />
-      </div>
-
-      <div className="container mx-auto px-4 max-w-7xl relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-           
-         
-          <div
-            className="relative overflow-hidden rounded-[2rem] border bg-white/76 backdrop-blur-xl p-6"
-            style={{
-              borderColor: `${colors.primario}28`,
-              boxShadow: `0 24px 70px rgba(15,23,42,0.10), 0 18px 45px ${colors.primario}12, inset 0 1px 0 rgba(255,255,255,0.90)`,
-            }}
-          >
-            <div
-              className="absolute -top-20 -right-20 h-52 w-52 rounded-full blur-3xl opacity-20"
-              style={{ backgroundColor: colors.primario }}
-            />
-
-            <div className="relative z-10 space-y-4">
-              <div className="flex items-center gap-4">
-                {institucion.institucion_logo && (
-                  <div
-                    className="w-14 h-14 rounded-2xl bg-white border flex items-center justify-center shadow-xl overflow-hidden"
-                    style={{
-                      borderColor: `${colors.primario}30`,
-                      boxShadow: `0 14px 32px ${colors.primario}18`,
-                    }}
-                  >
-                    <img 
-                      src={utils.buildImageUrl(institucion.institucion_logo)} 
-                      alt="Logo" 
-                      className="w-11 h-11 object-contain"
-                    />
-                  </div>
-                )}
-
-                <div>
-                  <h3 className="text-2xl font-black text-slate-900 leading-tight">
-                    {institucion.institucion_iniciales || 'UPEA'}
-                  </h3>
-                  <p
-                    className="text-xs font-black tracking-[0.22em] uppercase"
-                    style={{ color: colors.primario }}
-                  >
-                    Institucional
-                  </p>
-                </div>
-              </div>
-
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Formando profesionales con excelencia académica, compromiso social,
-                innovación y visión de desarrollo para Bolivia.
-              </p>
-             
-              <div className="flex gap-3 pt-2">
-                {institucion.institucion_facebook && (
-                  <SocialIcon icon={Facebook} url={institucion.institucion_facebook} color={colors.primario} />
-                )}
-
-                {institucion.institucion_youtube && (
-                  <SocialIcon icon={Youtube} url={institucion.institucion_youtube} color="#FF0000" />
-                )}
-
-                {institucion.institucion_twitter && (
-                  <SocialIcon icon={Twitter} url={institucion.institucion_twitter} color={colors.terciario} />
-                )}
-              </div>
-            </div>
-          </div>
-  
-          <div
-            className="relative overflow-hidden rounded-[2rem] border bg-white/76 backdrop-blur-xl p-6"
-            style={{
-              borderColor: `${colors.terciario}28`,
-              boxShadow: `0 24px 70px rgba(15,23,42,0.10), 0 18px 45px ${colors.terciario}12, inset 0 1px 0 rgba(255,255,255,0.90)`,
-            }}
-          >
-            <div className="relative z-10 space-y-5">
-              <h4 className="text-lg font-black text-slate-900 flex items-center gap-2">
-                <span
-                  className="w-10 h-10 rounded-xl border bg-white flex items-center justify-center"
+    <footer
+      className="text-stone-300 border-t text-sm transition-colors duration-300"
+      style={{
+        backgroundColor: 'color-mix(in srgb, var(--brand-primary) 16%, var(--brand-tertiary))',
+        borderColor: 'color-mix(in srgb, var(--brand-secondary) 35%, rgba(255,255,255,0.1))',
+      }}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
+          {/* Col 1: Institutional Identity */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              {institucion.institucion_logo && (
+                <div
+                  className="w-12 h-12 rounded-lg border p-1 flex items-center justify-center shrink-0"
                   style={{
-                    color: colors.primario,
-                    borderColor: `${colors.primario}30`,
+                    backgroundColor: 'rgba(255,255,255,0.08)',
+                    borderColor: 'color-mix(in srgb, var(--brand-primary) 40%, rgba(255,255,255,0.15))',
                   }}
                 >
-                  <GraduationCap className="w-5 h-5" />
-                </span>
-                Enlaces Rápidos
-              </h4>
-
-              <ul className="space-y-2">
-                {navLinks.map(link => (
-                  <li key={link.name}>
-                    <a 
-                      href={link.href}
-                      className="group flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:text-slate-950 transition-all hover:bg-white/80"
-                    >
-                      <ChevronRight
-                        className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all"
-                        style={{ color: colors.primario }}
-                      />
-                      {link.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-  
-          <div
-            className="relative overflow-hidden rounded-[2rem] border bg-white/76 backdrop-blur-xl p-6"
-            style={{
-              borderColor: `${colors.secundario}28`,
-              boxShadow: `0 24px 70px rgba(15,23,42,0.10), 0 18px 45px ${colors.secundario}12, inset 0 1px 0 rgba(255,255,255,0.90)`,
-            }}
-          >
-            <div className="relative z-10 space-y-5">
-              <h4 className="text-lg font-black text-slate-900">
-                Contacto
-              </h4>
-
-              <ul className="space-y-4">
-                {institucion.institucion_direccion && (
-                  <ContactItem icon={MapPin} text={institucion.institucion_direccion} color={colors.primario} />
-                )}
-
-                {institucion.institucion_telefono1 && (
-                  <ContactItem 
-                    icon={Phone} 
-                    text={String(institucion.institucion_telefono1).replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')} 
-                    color={colors.secundario}
-                    href={`tel:${institucion.institucion_telefono1}`}
+                  <img
+                    src={utils.buildImageUrl(institucion.institucion_logo)}
+                    alt="Logo institucional"
+                    className="w-10 h-10 object-contain"
                   />
-                )}
-
-                {institucion.institucion_correo1 && (
-                  <ContactItem 
-                    icon={Mail} 
-                    text={institucion.institucion_correo1} 
-                    color={colors.terciario}
-                    href={`mailto:${institucion.institucion_correo1}`}
-                  />
-                )}
-              </ul>
-            </div>
-          </div>
-  
-          <div
-            className="relative overflow-hidden rounded-[2rem] border bg-white/76 backdrop-blur-xl p-6"
-            style={{
-              borderColor: `${colors.primario}28`,
-              boxShadow: `0 24px 70px rgba(15,23,42,0.10), 0 18px 45px ${colors.primario}12, inset 0 1px 0 rgba(255,255,255,0.90)`,
-            }}
-          >
-            <div
-              className="absolute -bottom-20 -right-20 h-52 w-52 rounded-full blur-3xl opacity-20"
-              style={{ backgroundColor: colors.terciario }}
-            />
-
-            <div className="relative z-10 space-y-5">
-              <h4 className="text-lg font-black text-slate-900">
-                Horario de Atención
-              </h4>
-
-              <div
-                className="p-5 rounded-2xl border bg-white/80"
-                style={{
-                  borderColor: `${colors.primario}28`,
-                  boxShadow: `0 14px 32px ${colors.primario}10`,
-                }}
-              >
-                <div className="flex items-center gap-3 mb-2">
-                  <Clock className="w-5 h-5" style={{ color: colors.primario }} />
-                  <p className="text-slate-700 text-sm font-black">
-                    Lunes a Viernes
-                  </p>
                 </div>
-
-                <p
-                  className="text-3xl font-black mt-1"
-                  style={{ color: colors.primario }}
+              )}
+              <div>
+                <span className="text-white font-extrabold text-base block tracking-tight">
+                  {institucion.institucion_iniciales || 'UPEA'}
+                </span>
+                <span
+                  className="text-xs uppercase tracking-wider font-semibold block"
+                  style={{ color: 'var(--brand-secondary-light)' }}
                 >
-                  08:00 - 18:00
-                </p>
-
-                <p className="text-slate-500 text-xs mt-2">
-                  Atención presencial y virtual
-                </p>
+                  Universidad Pública de El Alto
+                </span>
               </div>
-         
-              <button 
+            </div>
+
+            <p className="text-stone-400 text-xs sm:text-sm leading-relaxed">
+              {institucion.institucion_nombre ||
+                'Formando profesionales de excelencia con visión científica, artística y compromiso con la sociedad.'}
+            </p>
+
+            {/* Social Links */}
+            <div className="flex items-center gap-2 pt-2">
+              {institucion.institucion_facebook && (
+                <a
+                  href={institucion.institucion_facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-lg bg-stone-900 hover:bg-stone-800 hover:text-white text-stone-400 border border-stone-800 flex items-center justify-center transition-colors"
+                  aria-label="Facebook institucional"
+                >
+                  <Facebook className="w-4 h-4" />
+                </a>
+              )}
+              {institucion.institucion_youtube && (
+                <a
+                  href={institucion.institucion_youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-lg bg-stone-900 hover:bg-stone-800 hover:text-white text-stone-400 border border-stone-800 flex items-center justify-center transition-colors"
+                  aria-label="YouTube institucional"
+                >
+                  <Youtube className="w-4 h-4" />
+                </a>
+              )}
+              {institucion.institucion_twitter && (
+                <a
+                  href={institucion.institucion_twitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-lg bg-stone-900 hover:bg-stone-800 hover:text-white text-stone-400 border border-stone-800 flex items-center justify-center transition-colors"
+                  aria-label="Twitter/X institucional"
+                >
+                  <Twitter className="w-4 h-4" />
+                </a>
+              )}
+            </div>
+          </div>
+
+          {/* Col 2: Navigation Links */}
+          <div className="space-y-4">
+            <h4 className="text-xs uppercase tracking-widest font-semibold text-stone-200">
+              Estructura Institucional
+            </h4>
+            <ul className="space-y-2 text-sm">
+              {navLinks.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="hover:text-stone-100 transition-colors block py-0.5"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Col 3: Contact & Address */}
+          <div className="space-y-4">
+            <h4 className="text-xs uppercase tracking-widest font-semibold text-stone-200">
+              Contacto y Ubicación
+            </h4>
+            <div className="space-y-3 text-xs sm:text-sm">
+              {institucion.institucion_direccion && (
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-stone-500 shrink-0 mt-0.5" />
+                  <span className="leading-snug">
+                    {institucion.institucion_direccion}
+                  </span>
+                </div>
+              )}
+
+              {institucion.institucion_telefono1 && (
+                <div className="flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 text-stone-500 shrink-0" />
+                  <a
+                    href={`tel:${institucion.institucion_telefono1}`}
+                    className="hover:text-stone-100 transition-colors"
+                  >
+                    {String(institucion.institucion_telefono1)}
+                  </a>
+                </div>
+              )}
+
+              {institucion.institucion_correo1 && (
+                <div className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-stone-500 shrink-0" />
+                  <a
+                    href={`mailto:${institucion.institucion_correo1}`}
+                    className="hover:text-stone-100 transition-colors break-all"
+                  >
+                    {institucion.institucion_correo1}
+                  </a>
+                </div>
+              )}
+
+              <div className="flex items-start gap-2.5 pt-2 border-t border-stone-850">
+                <Clock className="w-4 h-4 text-stone-500 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-medium text-stone-300 block">
+                    Lunes a Viernes
+                  </span>
+                  <span className="text-stone-500 text-xs">
+                    08:00 – 18:00 (Continuo)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Col 4: Official UPEA Links & Back to Top */}
+          <div className="space-y-4">
+            <h4 className="text-xs uppercase tracking-widest font-semibold text-stone-200">
+              Portales Universitarios
+            </h4>
+            <ul className="space-y-2 text-sm">
+              {upeaLinks.map((link) => (
+                <li key={link.name}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-stone-100 transition-colors inline-flex items-center gap-1.5 py-0.5"
+                  >
+                    {link.name}
+                    <ExternalLink className="w-3 h-3 text-stone-600" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <div className="pt-4">
+              <button
                 onClick={scrollToTop}
-                className="w-full py-3 rounded-xl font-black flex items-center justify-center gap-2 transition-all hover:scale-[1.02] text-white"
-                style={{ 
-                  background: `linear-gradient(135deg, ${colors.primario}, ${colors.terciario})`,
-                  boxShadow: `0 14px 28px ${colors.primario}25`,
+                className="w-full py-2.5 px-4 rounded-lg font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+                style={{
+                  backgroundColor: 'var(--brand-primary)',
+                  color: 'var(--brand-on-primary)',
+                  boxShadow: '0 6px 20px -6px var(--brand-primary-glow)',
                 }}
               >
                 <ArrowUp className="w-4 h-4" />
-                Volver al Inicio
+                Subir al inicio
               </button>
             </div>
           </div>
         </div>
- 
-        <div
-          className="h-px w-full mb-6"
-          style={{
-            background: `linear-gradient(90deg, transparent, ${colors.primario}55, ${colors.terciario}55, transparent)`,
-          }}
-        />
- 
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-slate-600">
-          <p className="text-center md:text-left">
-            © {new Date().getFullYear()}{' '}
-            <span className="font-black" style={{ color: colors.primario }}>
+
+        {/* Bottom Bar */}
+        <div className="mt-14 pt-8 border-t border-stone-850 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+          <p className="text-center sm:text-left">
+            © {currentYear} Universidad Pública de El Alto —{' '}
+            <span className="text-stone-300 font-medium">
               {institucion.institucion_nombre}
             </span>
             . Todos los derechos reservados.
           </p>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <a
               href="https://utic.upea.bo/"
               target="_blank"
               rel="noopener noreferrer"
-              className="group"
+              className="inline-flex items-center gap-2 hover:text-stone-300 transition-colors"
             >
               <img
                 src="/LOGOUTIC.png"
-                alt="U-TIC"
-                className="w-10 h-10 rounded-full object-cover border border-slate-700 hover:scale-110 transition-transform duration-300"
+                alt="UTIC UPEA"
+                className="w-6 h-6 rounded-full object-cover border border-stone-700"
               />
+              <span>U-TIC UPEA</span>
             </a>
-
-            <p className="flex items-center gap-1 text-slate-500">
-              IAT U - TIC
-            </p>
           </div>
         </div>
       </div>
     </footer>
-  );
-}
- 
-
-function SocialIcon({ icon: Icon, url, color }: { icon: any; url: string; color: string }) {
-  return (
-    <a 
-      href={url} 
-      target="_blank" 
-      rel="noopener noreferrer"
-      className="w-11 h-11 rounded-2xl border bg-white/80 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:-translate-y-1"
-      style={{ 
-        color,
-        borderColor: `${color}35`,
-        boxShadow: `0 12px 28px ${color}18`,
-      }}
-      aria-label="Red social"
-    >
-      <Icon className="w-5 h-5" />
-    </a>
-  );
-}
-
-function ContactItem({
-  icon: Icon,
-  text,
-  color,
-  href
-}: {
-  icon: any;
-  text: string;
-  color: string;
-  href?: string;
-}) {
-  const content = (
-    <div className="group flex items-start gap-3 text-sm text-slate-600 hover:text-slate-950 transition-colors">
-      <span
-        className="w-10 h-10 rounded-xl border bg-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"
-        style={{
-          color,
-          borderColor: `${color}30`,
-          boxShadow: `0 10px 24px ${color}12`,
-        }}
-      >
-        <Icon className="w-5 h-5" />
-      </span>
-
-      <span className="leading-relaxed font-semibold pt-2">
-        {text}
-      </span>
-    </div>
-  );
-
-  return href ? (
-    <li>
-      <a href={href} className="block">
-        {content}
-      </a>
-    </li>
-  ) : (
-    <li>{content}</li>
   );
 }

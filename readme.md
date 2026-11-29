@@ -40,5 +40,5 @@ npm start
 ## 8. Auditoría de seguridad
 
 ```bash
-pnpm audit
+npm audit
 ```

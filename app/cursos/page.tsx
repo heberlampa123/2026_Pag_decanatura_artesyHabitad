@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
-import Navbar from '@/components/navbar';
-import Footer from '@/components/footer';
 import CursosContent from '@/components/cursos-content';
 import PageHero from '@/components/page-hero';
 
@@ -91,7 +89,6 @@ export default function CursosPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
 
       <PageHero
         title="Cursos"
@@ -100,7 +97,6 @@ export default function CursosPage() {
       />
 
       <CursosContent colors={colors} />
-      <Footer />
     </div>
   );
 }

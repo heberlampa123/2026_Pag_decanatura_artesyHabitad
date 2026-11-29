@@ -1,585 +1,705 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Target, Eye, BookOpen, Award, TrendingUp, Users } from 'lucide-react';
-import { api, DescripcionInstitucion } from '@/lib/api';
- 
-const hexToRgba = (hex: string, alpha: number) => {
-  const cleanHex = hex.replace('#', '');
-  const r = parseInt(cleanHex.slice(0, 2), 16);
-  const g = parseInt(cleanHex.slice(2, 4), 16);
-  const b = parseInt(cleanHex.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-};
+import { useState, useEffect, useRef } from 'react';
+import {
+  Target,
+  Eye,
+  GraduationCap,
+  Network,
+  Download,
+  ExternalLink,
+  X,
+  Maximize2,
+  CheckCircle2,
+  Building2,
+  Layers,
+  Sparkles,
+  Compass,
+} from 'lucide-react';
+import { api, utils, DescripcionInstitucion } from '@/lib/api';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 export default function About() {
   const [institucion, setInstitucion] = useState<DescripcionInstitucion | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'mision' | 'vision'>('mision');
-  const [colors, setColors] = useState({ 
-    primario: '#10b981', 
-    secundario: '#f59e0b', 
-    terciario: '#06b6d4' 
-  });
+  const [isAssembled, setIsAssembled] = useState(false);
+  const [showOrganigramModal, setShowOrganigramModal] = useState(false);
+  const [activePiece, setActivePiece] = useState<number | null>(null);
+
+  // Contadores animados
+  const [counts, setCounts] = useState({ years: 0, students: 0, graduates: 0, accreditation: 0 });
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    let isMounted = true;
     const cargar = async () => {
       try {
         const data = await api.institution.getCurrentPrincipal();
-        setInstitucion(data);
-        
-        if (data.colorinstitucion?.[0]) {
-          const c = data.colorinstitucion[0];
-
-          setColors({
-            primario: c.color_primario,
-            secundario: c.color_secundario,
-            terciario: c.color_terciario
-          });
-          
-          document.documentElement.style.setProperty('--color-primario', c.color_primario);
-          document.documentElement.style.setProperty('--color-secundario', c.color_secundario);
-          document.documentElement.style.setProperty('--color-terciario', c.color_terciario);
+        if (isMounted) {
+          setInstitucion(data);
         }
       } catch (error) {
-        console.error('Error cargando datos:', error);
+        console.error('Error cargando datos institucionales:', error);
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
-
     cargar();
+    return () => {
+      isMounted = false;
+    };
   }, []);
+
+  // IntersectionObserver para ensamblar el rompecabezas y activar contadores al scroll
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsAssembled(true);
+
+            // Animación de contadores de impacto
+            const duration = 1800;
+            const steps = 36;
+            const stepTime = duration / steps;
+            let currentStep = 0;
+
+            const timer = setInterval(() => {
+              currentStep++;
+              const progress = currentStep / steps;
+              const easeOut = 1 - Math.pow(1 - progress, 3);
+
+              setCounts({
+                years: Math.round(25 * easeOut),
+                students: Math.round(3500 * easeOut),
+                graduates: Math.round(1200 * easeOut),
+                accreditation: Math.round(100 * easeOut),
+              });
+
+              if (currentStep >= steps) {
+                clearInterval(timer);
+              }
+            }, stepTime);
+
+            observer.disconnect();
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [loading]);
 
   if (loading) {
     return (
-      <section className="min-h-screen bg-white flex items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
+      <section
+        className="py-20 border-b transition-colors duration-300"
+        style={{
+          backgroundColor: 'var(--brand-surface)',
+          borderColor: 'var(--brand-border)',
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-4 text-center text-sm">
           <div
-            className="absolute left-1/2 top-[-8rem] h-[130%] w-[48rem] origin-top -translate-x-[88%] -rotate-[30deg] rounded-full blur-[80px] opacity-65"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border shadow-sm"
             style={{
-              background: `linear-gradient(180deg, ${colors.primario}99 0%, ${colors.secundario}55 42%, transparent 80%)`,
-            }}
-          />
-
-          <div
-            className="absolute left-1/2 top-[-8rem] h-[130%] w-[48rem] origin-top -translate-x-[12%] rotate-[30deg] rounded-full blur-[80px] opacity-65"
-            style={{
-              background: `linear-gradient(180deg, ${colors.terciario}99 0%, ${colors.primario}55 42%, transparent 80%)`,
-            }}
-          />
-
-          <div className="absolute inset-0 bg-white/45" />
-        </div>
-
-        <div className="relative z-10 flex items-center gap-4 px-7 py-5 rounded-3xl border border-white/80 bg-white/75 backdrop-blur-xl shadow-2xl shadow-slate-300/40">
-          <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center border"
-            style={{
-              color: colors.primario,
-              borderColor: `${colors.primario}55`,
-              backgroundColor: `${colors.primario}12`,
-              boxShadow: `0 18px 40px ${colors.primario}25`,
+              backgroundColor: 'var(--brand-surface-card)',
+              borderColor: 'var(--brand-border)',
+              color: 'var(--brand-ink)',
             }}
           >
-            <span className="w-6 h-6 rounded-full border-2 border-current border-t-transparent animate-spin" />
-          </div>
-
-          <div>
-            <p className="text-slate-900 text-lg font-black">
-              Cargando información
-            </p>
-            <p className="text-slate-500 text-sm">
-              Preparando datos institucionales...
-            </p>
+            <span
+              className="w-2 h-2 rounded-full animate-ping"
+              style={{ backgroundColor: 'var(--brand-primary)' }}
+            />
+            <span>Cargando identidad y estructura institucional...</span>
           </div>
         </div>
       </section>
     );
   }
 
+  if (!institucion) return null;
+
+  const organigramaUrl = institucion.institucion_organigrama
+    ? utils.buildImageUrl(institucion.institucion_organigrama)
+    : null;
+  const isOrganigramaPdf = organigramaUrl ? /\.pdf(\?.*)?$/i.test(organigramaUrl) : false;
+
   return (
-    <section id="about" className="relative py-24 overflow-hidden bg-white">
-       
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `
-              linear-gradient(135deg, ${colors.primario}28 0%, rgba(255,255,255,0.74) 34%, ${colors.terciario}28 100%)
-            `,
-          }}
-        />
+    <section
+      id="about"
+      ref={sectionRef}
+      className="relative py-20 sm:py-28 border-b overflow-hidden transition-colors duration-300"
+      style={{
+        backgroundColor: 'var(--brand-surface)',
+        borderColor: 'var(--brand-border)',
+      }}
+    >
+      {/* Fondo técnico con retícula de plano adaptada al tema */}
+      <div className="absolute inset-0 bg-drafting-grid dark:bg-drafting-grid-dark opacity-50 pointer-events-none" />
 
-        <div
-          className="absolute top-[-10rem] left-[-12rem] w-[34rem] h-[34rem] rounded-full blur-3xl opacity-35"
-          style={{ backgroundColor: colors.primario }}
-        />
-
-        <div
-          className="absolute top-[24rem] right-[-12rem] w-[36rem] h-[36rem] rounded-full blur-3xl opacity-35"
-          style={{ backgroundColor: colors.terciario }}
-        />
-
-        <div
-          className="absolute bottom-20 left-1/2 w-[42rem] h-[42rem] -translate-x-1/2 rounded-full blur-3xl opacity-25"
-          style={{ backgroundColor: colors.secundario }}
-        />
-
-        <div className="absolute inset-0 bg-white/35" />
-
-        <div className="absolute inset-0 opacity-[0.045] bg-[linear-gradient(rgba(15,23,42,0.45)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,0.45)_1px,transparent_1px)] bg-[size:72px_72px]" />
-
-        <div
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage: `
-              linear-gradient(90deg, transparent 0 22%, ${colors.primario} 22.15%, transparent 22.3%),
-              linear-gradient(0deg, transparent 0 36%, ${colors.terciario} 36.15%, transparent 36.3%),
-              linear-gradient(90deg, transparent 0 72%, ${colors.secundario} 72.15%, transparent 72.3%)
-            `,
-            backgroundSize: '260px 260px, 320px 320px, 420px 420px',
-          }}
-        />
-      </div>
-
-      <div className="container mx-auto px-4 max-w-7xl relative z-10">
-       
-        <div className="text-center mb-20 space-y-5">
-          <div
-            className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full border backdrop-blur-xl bg-white/75"
-            style={{
-              borderColor: `${colors.primario}35`,
-              backgroundColor: `${colors.primario}10`,
-              boxShadow: `0 18px 45px ${colors.primario}18`,
-            }}
-          >
-            <span
-              className="w-2.5 h-2.5 rounded-full animate-pulse"
-              style={{
-                backgroundColor: colors.primario,
-                boxShadow: `0 0 16px ${colors.primario}`,
-              }}
-            />
-
-            <span className="text-xs sm:text-sm font-black tracking-[0.28em] uppercase text-slate-700">
-              Sobre la carrera
-            </span>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Cabecera Editorial */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+          <div className="max-w-2xl">
+            <div
+              className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest mb-2.5 font-semibold"
+              style={{ color: 'var(--brand-secondary-light)' }}
+            >
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: 'var(--brand-primary)' }}
+              />
+              <span>IDENTIDAD // ENSAMBLE INSTITUCIONAL</span>
+            </div>
+            <h2
+              className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.12]"
+              style={{ color: 'var(--brand-ink)' }}
+            >
+              Estructura, Propósito y Excelencia Académica
+            </h2>
           </div>
 
-          <h2
-            className="text-4xl lg:text-6xl font-black tracking-tight"
-            style={{
-              background: `linear-gradient(135deg, ${colors.primario} 0%, ${colors.terciario} 55%, ${colors.secundario} 100%)`,
-              backgroundSize: '220% auto',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-              animation: 'shimmer 3s linear infinite',
-            }}
+          <p
+            className="text-sm max-w-md font-normal leading-relaxed"
+            style={{ color: 'var(--brand-muted)' }}
           >
-            {institucion?.institucion_nombre}
-          </h2>
-
-          <div
-            className="w-32 h-1.5 mx-auto rounded-full"
-            style={{
-              background: `linear-gradient(90deg, ${colors.primario}, ${colors.secundario}, ${colors.terciario})`,
-              boxShadow: `0 0 24px ${colors.primario}55`,
-            }}
-          />
+            Las cuatro columnas fundamentales que articulan la visión transformadora de la Decanatura del
+            Área de Ciencias y Artes del Hábitat (UPEA).
+          </p>
         </div>
-  
-        <div className="mb-24">
-          <div
-            className="group relative overflow-hidden rounded-[2.2rem] p-8 lg:p-12 border backdrop-blur-xl"
+
+        {/* ROMPECABEZAS ENSAMBLABLE (4 PIEZAS CARDINALES) */}
+        <div
+          className={`puzzle-container grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-16 ${
+            isAssembled ? 'puzzle-assembled' : 'puzzle-pending'
+          }`}
+        >
+          {/* PIEZA 01: MISIÓN INSTITUCIONAL (NW) */}
+          <article
+            onMouseEnter={() => setActivePiece(1)}
+            onMouseLeave={() => setActivePiece(null)}
+            className="puzzle-piece puzzle-piece-nw relative rounded-2xl border p-8 sm:p-10 shadow-sm flex flex-col justify-between group transition-all duration-300 hover:shadow-xl"
             style={{
-              background: `
-                linear-gradient(135deg, ${hexToRgba(colors.primario, 0.18)} 0%, rgba(255,255,255,0.82) 42%, ${hexToRgba(colors.terciario, 0.20)} 100%)
-              `,
-              borderColor: `${colors.primario}45`,
-              boxShadow: `0 30px 80px rgba(15,23,42,0.12), 0 22px 55px ${colors.primario}18, inset 0 1px 0 rgba(255,255,255,0.90)`,
+              backgroundColor: 'var(--brand-surface-card)',
+              borderColor: activePiece === 1 ? 'var(--brand-primary)' : 'var(--brand-border)',
             }}
           >
+            {/* Pestaña de encastre arquitectónico (Machihembrado) */}
             <div
-              className="absolute -top-28 -right-28 w-80 h-80 rounded-full blur-3xl opacity-35 group-hover:opacity-50 transition-opacity"
-              style={{ backgroundColor: colors.primario }}
-            />
-
-            <div
-              className="absolute -bottom-28 -left-28 w-80 h-80 rounded-full blur-3xl opacity-30 group-hover:opacity-45 transition-opacity"
-              style={{ backgroundColor: colors.terciario }}
-            />
-
-            <div
-              className="absolute inset-0 opacity-[0.08] pointer-events-none"
+              className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 w-3 h-10 border-y border-r rounded-r-md z-10"
               style={{
-                backgroundImage: `
-                  linear-gradient(rgba(15,23,42,0.18) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(15,23,42,0.18) 1px, transparent 1px)
-                `,
-                backgroundSize: '42px 42px',
+                backgroundColor: 'var(--brand-surface-card)',
+                borderColor: 'var(--brand-border)',
               }}
             />
 
-            <div className="relative z-10">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-5 mb-8">
+            <div>
+              <div className="flex items-center justify-between mb-6">
                 <div
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center border bg-white/80 shadow-xl"
+                  className="w-12 h-12 rounded-xl flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-105"
                   style={{
-                    color: colors.primario,
-                    borderColor: `${colors.primario}35`,
-                    boxShadow: `0 18px 38px ${colors.primario}22`,
+                    backgroundColor: 'var(--brand-primary)',
+                    color: 'var(--brand-on-primary)',
                   }}
                 >
-                  <Award className="w-9 h-9" />
+                  <Target className="w-6 h-6 stroke-[2]" />
                 </div>
-
-                <div>
-                  <span
-                    className="inline-flex px-3 py-1 rounded-full text-xs font-black tracking-[0.2em] uppercase text-white mb-2"
-                    style={{
-                      background: `linear-gradient(135deg, ${colors.primario}, ${colors.terciario})`,
-                    }}
-                  >
-                    Formación profesional
-                  </span>
-
-                  <h3 className="text-3xl lg:text-4xl font-black text-slate-900">
-                    Perfil Profesional
-                  </h3>
-                </div>
-              </div>
-
-              <div
-                className="text-slate-700 leading-relaxed space-y-4 text-lg content-html"
-                dangerouslySetInnerHTML={{ __html: institucion?.institucion_objetivos || '' }}
-              />
-            </div>
-          </div> 
-        </div>
-  
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-          {/* HISTORIA */}
-          <div
-            className="group relative overflow-hidden rounded-[2rem] p-8 border backdrop-blur-xl min-h-[420px]"
-            style={{
-              background: `
-                linear-gradient(135deg, ${hexToRgba(colors.terciario, 0.20)} 0%, rgba(255,255,255,0.82) 44%, ${hexToRgba(colors.secundario, 0.18)} 100%)
-              `,
-              borderColor: `${colors.terciario}42`,
-              boxShadow: `0 24px 70px rgba(15,23,42,0.11), 0 18px 45px ${colors.terciario}18, inset 0 1px 0 rgba(255,255,255,0.90)`,
-            }}
-          >
-            <div
-              className="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl opacity-30 group-hover:opacity-45 transition-opacity"
-              style={{ backgroundColor: colors.terciario }}
-            />
-
-            <div
-              className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full blur-3xl opacity-25 group-hover:opacity-40 transition-opacity"
-              style={{ backgroundColor: colors.secundario }}
-            />
-
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-7">
-                <div
-                  className="w-14 h-14 rounded-2xl border bg-white/80 flex items-center justify-center shadow-xl"
-                  style={{
-                    color: colors.terciario,
-                    borderColor: `${colors.terciario}35`,
-                    boxShadow: `0 16px 35px ${colors.terciario}20`,
-                  }}
+                <span
+                  className="text-[11px] font-mono tracking-wider font-bold"
+                  style={{ color: 'var(--brand-primary-light)' }}
                 >
-                  <BookOpen className="w-7 h-7" />
-                </div>
-
-                <div>
-                  <span
-                    className="inline-flex px-3 py-1 rounded-full text-xs font-black tracking-[0.2em] uppercase text-white mb-2"
-                    style={{
-                      background: `linear-gradient(135deg, ${colors.terciario}, ${colors.secundario})`,
-                    }}
-                  >
-                    Trayectoria
-                  </span>
-
-                  <h3 className="text-2xl lg:text-3xl font-black text-slate-900">
-                    Nuestra Historia
-                  </h3>
-                </div>
+                  PIEZA 01 // MISIÓN
+                </span>
               </div>
 
+              <span
+                className="text-xs uppercase tracking-wider font-semibold block mb-1.5"
+                style={{ color: 'var(--brand-muted)' }}
+              >
+                Propósito Fundamental
+              </span>
+              <h3
+                className="text-2xl font-bold mb-4 tracking-tight"
+                style={{ color: 'var(--brand-ink)' }}
+              >
+                Misión Institucional
+              </h3>
+
               <div
-                className="text-slate-700 leading-relaxed content-html"
-                dangerouslySetInnerHTML={{ __html: institucion?.institucion_historia || '' }}
+                className="text-base leading-relaxed content-html"
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeHtml(institucion.institucion_mision),
+                }}
               />
             </div>
-          </div> 
- 
-          <div className="space-y-6">
+
             <div
-              className="flex gap-2 p-2 rounded-2xl border backdrop-blur-xl"
-              style={{
-                background: `linear-gradient(135deg, ${hexToRgba(colors.primario, 0.14)}, ${hexToRgba(colors.terciario, 0.14)})`,
-                borderColor: `${colors.primario}30`,
-                boxShadow: `0 18px 45px ${colors.primario}10`,
-              }}
+              className="pt-6 mt-6 border-t flex items-center justify-between text-xs"
+              style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-muted)' }}
             >
-              {[
-                { id: 'mision', label: 'Misión', icon: Target, color: colors.primario },
-                { id: 'vision', label: 'Visión', icon: Eye, color: colors.terciario }
-              ].map(tab => (
+              <span className="font-mono">ENGRANAJE A-01</span>
+              <span className="flex items-center gap-1 font-medium" style={{ color: 'var(--brand-ink)' }}>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                Vigente y Aprobada
+              </span>
+            </div>
+          </article>
+
+          {/* PIEZA 02: VISIÓN INSTITUCIONAL (NE) */}
+          <article
+            onMouseEnter={() => setActivePiece(2)}
+            onMouseLeave={() => setActivePiece(null)}
+            className="puzzle-piece puzzle-piece-ne relative rounded-2xl border p-8 sm:p-10 shadow-sm flex flex-col justify-between group transition-all duration-300 hover:shadow-xl"
+            style={{
+              backgroundColor: 'var(--brand-surface-card)',
+              borderColor: activePiece === 2 ? 'var(--brand-secondary)' : 'var(--brand-border)',
+            }}
+          >
+            {/* Pestaña de encastre arquitectónico (Machihembrado inferior) */}
+            <div
+              className="hidden lg:block absolute -bottom-3 left-1/2 -translate-x-1/2 h-3 w-10 border-x border-b rounded-b-md z-10"
+              style={{
+                backgroundColor: 'var(--brand-surface-card)',
+                borderColor: 'var(--brand-border)',
+              }}
+            />
+
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-105"
+                  style={{
+                    backgroundColor: 'var(--brand-secondary)',
+                    color: 'var(--brand-on-secondary)',
+                  }}
+                >
+                  <Eye className="w-6 h-6 stroke-[2]" />
+                </div>
+                <span
+                  className="text-[11px] font-mono tracking-wider font-bold"
+                  style={{ color: 'var(--brand-secondary-light)' }}
+                >
+                  PIEZA 02 // VISIÓN
+                </span>
+              </div>
+
+              <span
+                className="text-xs uppercase tracking-wider font-semibold block mb-1.5"
+                style={{ color: 'var(--brand-muted)' }}
+              >
+                Horizonte y Liderazgo
+              </span>
+              <h3
+                className="text-2xl font-bold mb-4 tracking-tight"
+                style={{ color: 'var(--brand-ink)' }}
+              >
+                Visión de Futuro
+              </h3>
+
+              <div
+                className="text-base leading-relaxed content-html"
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeHtml(institucion.institucion_vision),
+                }}
+              />
+            </div>
+
+            <div
+              className="pt-6 mt-6 border-t flex items-center justify-between text-xs"
+              style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-muted)' }}
+            >
+              <span className="font-mono">ENGRANAJE B-02</span>
+              <span className="flex items-center gap-1 font-medium" style={{ color: 'var(--brand-ink)' }}>
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                Proyección 2026-2030
+              </span>
+            </div>
+          </article>
+
+          {/* PIEZA 03: OBJETIVOS Y PERFIL PROFESIONAL (SW) */}
+          <article
+            onMouseEnter={() => setActivePiece(3)}
+            onMouseLeave={() => setActivePiece(null)}
+            className="puzzle-piece puzzle-piece-sw relative rounded-2xl border p-8 sm:p-10 shadow-sm flex flex-col justify-between group transition-all duration-300 hover:shadow-xl"
+            style={{
+              backgroundColor: 'var(--brand-surface-card)',
+              borderColor: activePiece === 3 ? 'var(--brand-primary)' : 'var(--brand-border)',
+            }}
+          >
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-105"
+                  style={{
+                    backgroundColor: 'var(--brand-primary)',
+                    color: 'var(--brand-on-primary)',
+                  }}
+                >
+                  <GraduationCap className="w-6 h-6 stroke-[2]" />
+                </div>
+                <span
+                  className="text-[11px] font-mono tracking-wider font-bold"
+                  style={{ color: 'var(--brand-primary-light)' }}
+                >
+                  PIEZA 03 // COMPETENCIAS
+                </span>
+              </div>
+
+              <span
+                className="text-xs uppercase tracking-wider font-semibold block mb-1.5"
+                style={{ color: 'var(--brand-muted)' }}
+              >
+                Perfil de Formación
+              </span>
+              <h3
+                className="text-2xl font-bold mb-4 tracking-tight"
+                style={{ color: 'var(--brand-ink)' }}
+              >
+                Objetivos y Campo Profesional
+              </h3>
+
+              <div
+                className="text-base leading-relaxed content-html"
+                dangerouslySetInnerHTML={{
+                  __html: sanitizeHtml(institucion.institucion_objetivos),
+                }}
+              />
+            </div>
+
+            <div
+              className="pt-6 mt-6 border-t flex items-center justify-between text-xs"
+              style={{ borderColor: 'var(--brand-border)', color: 'var(--brand-muted)' }}
+            >
+              <span className="font-mono">ENGRANAJE C-03</span>
+              <span className="font-medium" style={{ color: 'var(--brand-ink)' }}>
+                Habilidades Proyectuales & Técnicas
+              </span>
+            </div>
+          </article>
+
+          {/* PIEZA 04: ESTRUCTURA Y ORGANIGRAMA INSTITUCIONAL (SE) */}
+          <article
+            onMouseEnter={() => setActivePiece(4)}
+            onMouseLeave={() => setActivePiece(null)}
+            className="puzzle-piece puzzle-piece-se relative rounded-2xl border p-8 sm:p-10 shadow-sm flex flex-col justify-between group transition-all duration-300 hover:shadow-xl"
+            style={{
+              backgroundColor: 'var(--brand-surface-card)',
+              borderColor: activePiece === 4 ? 'var(--brand-secondary)' : 'var(--brand-border)',
+            }}
+          >
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-105"
+                  style={{
+                    backgroundColor: 'var(--brand-secondary)',
+                    color: 'var(--brand-on-secondary)',
+                  }}
+                >
+                  <Network className="w-6 h-6 stroke-[2]" />
+                </div>
+                <span
+                  className="text-[11px] font-mono tracking-wider font-bold"
+                  style={{ color: 'var(--brand-secondary-light)' }}
+                >
+                  PIEZA 04 // ORGANIZACIÓN
+                </span>
+              </div>
+
+              <span
+                className="text-xs uppercase tracking-wider font-semibold block mb-1.5"
+                style={{ color: 'var(--brand-muted)' }}
+              >
+                Estructura de Gobierno
+              </span>
+              <h3
+                className="text-2xl font-bold mb-3 tracking-tight"
+                style={{ color: 'var(--brand-ink)' }}
+              >
+                Organigrama Institucional
+              </h3>
+
+              <p
+                className="text-sm sm:text-base leading-relaxed mb-6 font-normal"
+                style={{ color: 'var(--brand-muted)' }}
+              >
+                Disposición jerárquica y funcional de decanatura, direcciones, comités académicos,
+                sociedades científicas y áreas de investigación del Área de Ciencias y Artes del Hábitat.
+              </p>
+
+              {/* Tarjeta de estado y previsualización del organigrama */}
+              <div
+                className="rounded-xl border p-4 mb-4 flex items-center justify-between gap-4"
+                style={{
+                  backgroundColor: 'var(--brand-surface)',
+                  borderColor: 'var(--brand-border)',
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-10 h-10 rounded-lg border flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor: 'var(--brand-primary-soft)',
+                      borderColor: 'var(--brand-border)',
+                      color: 'var(--brand-primary-light)',
+                    }}
+                  >
+                    <Building2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold" style={{ color: 'var(--brand-ink)' }}>
+                      Estructura Orgánica Oficial
+                    </p>
+                    <p className="text-[11px]" style={{ color: 'var(--brand-muted)' }}>
+                      {organigramaUrl ? 'Documento digital disponible' : 'Esquema universitario estándar'}
+                    </p>
+                  </div>
+                </div>
+
                 <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-black transition-all duration-300 ${
-                    activeTab === tab.id ? 'shadow-lg scale-[1.03]' : 'opacity-80 hover:opacity-100 hover:bg-white/60'
-                  }`}
+                  onClick={() => setShowOrganigramModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border active:scale-95 shadow-sm transition-all hover:bg-[var(--brand-primary-soft)]"
                   style={{
-                    background:
-                      activeTab === tab.id
-                        ? `linear-gradient(135deg, ${tab.color}, ${activeTab === 'mision' ? colors.secundario : colors.primario})`
-                        : 'transparent',
-                    color: activeTab === tab.id ? '#ffffff' : tab.color,
-                    boxShadow: activeTab === tab.id ? `0 16px 35px ${tab.color}30` : 'none',
+                    backgroundColor: 'var(--brand-surface-card)',
+                    borderColor: 'var(--brand-border)',
+                    color: 'var(--brand-ink)',
                   }}
                 >
-                  <tab.icon className="w-5 h-5" />
-                  {tab.label}
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>Ver</span>
                 </button>
-              ))}
+              </div>
             </div>
 
             <div
-              className="relative overflow-hidden rounded-[2rem] p-8 border backdrop-blur-xl min-h-[420px]"
-              style={{
-                background:
-                  activeTab === 'mision'
-                    ? `linear-gradient(135deg, ${hexToRgba(colors.primario, 0.22)} 0%, rgba(255,255,255,0.82) 46%, ${hexToRgba(colors.secundario, 0.18)} 100%)`
-                    : `linear-gradient(135deg, ${hexToRgba(colors.terciario, 0.22)} 0%, rgba(255,255,255,0.82) 46%, ${hexToRgba(colors.primario, 0.18)} 100%)`,
-                borderColor: activeTab === 'mision' ? `${colors.primario}42` : `${colors.terciario}42`,
-                boxShadow:
-                  activeTab === 'mision'
-                    ? `0 24px 70px rgba(15,23,42,0.11), 0 18px 45px ${colors.primario}18, inset 0 1px 0 rgba(255,255,255,0.90)`
-                    : `0 24px 70px rgba(15,23,42,0.11), 0 18px 45px ${colors.terciario}18, inset 0 1px 0 rgba(255,255,255,0.90)`,
-              }}
+              className="pt-4 border-t flex flex-wrap items-center justify-between gap-3"
+              style={{ borderColor: 'var(--brand-border)' }}
             >
-              <div
-                className="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl opacity-35"
-                style={{
-                  backgroundColor: activeTab === 'mision' ? colors.primario : colors.terciario,
-                }}
-              />
+              <span className="text-xs font-mono" style={{ color: 'var(--brand-muted)' }}>
+                ENGRANAJE D-04
+              </span>
 
-              <div
-                className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full blur-3xl opacity-25"
-                style={{
-                  backgroundColor: activeTab === 'mision' ? colors.secundario : colors.primario,
-                }}
-              />
+              {organigramaUrl ? (
+                <a
+                  href={organigramaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-150 active:scale-95 shadow-sm hover:brightness-110"
+                  style={{
+                    backgroundColor: 'var(--brand-primary)',
+                    color: 'var(--brand-on-primary)',
+                  }}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Descargar Organigrama</span>
+                </a>
+              ) : (
+                <button
+                  onClick={() => setShowOrganigramModal(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium border active:scale-95 shadow-sm transition-all hover:bg-[var(--brand-primary-soft)]"
+                  style={{
+                    backgroundColor: 'var(--brand-surface)',
+                    borderColor: 'var(--brand-border)',
+                    color: 'var(--brand-ink)',
+                  }}
+                >
+                  <span>Consultar Estructura</span>
+                </button>
+              )}
+            </div>
+          </article>
+        </div>
 
-              <div
-                className="absolute inset-0 opacity-[0.07] pointer-events-none"
-                style={{
-                  backgroundImage: `
-                    linear-gradient(rgba(15,23,42,0.18) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(15,23,42,0.18) 1px, transparent 1px)
-                  `,
-                  backgroundSize: '42px 42px',
-                }}
-              />
+        {/* INDICADORES DE IMPACTO Y CONTADORES ANIMADOS */}
+        <div
+          className="rounded-2xl border p-8 sm:p-10 shadow-sm"
+          style={{
+            backgroundColor: 'var(--brand-surface-card)',
+            borderColor: 'var(--brand-border)',
+          }}
+        >
+          <div
+            className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-y sm:divide-y-0 sm:divide-x"
+            style={{ borderColor: 'var(--brand-border)' }}
+          >
+            <div className="text-center sm:text-left">
+              <p
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight"
+                style={{ color: 'var(--brand-primary-light)' }}
+              >
+                +{counts.years}
+              </p>
+              <p
+                className="text-xs font-semibold uppercase tracking-wider mt-1"
+                style={{ color: 'var(--brand-ink)' }}
+              >
+                Años de Trayectoria
+              </p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--brand-muted)' }}>
+                Formando líderes en El Alto
+              </p>
+            </div>
 
-              <div className="relative z-10">
-                {activeTab === 'mision' && (
-                  <div className="space-y-5">
-                    <div className="flex items-center gap-4">
-                      <div
-                        className="w-14 h-14 rounded-2xl border bg-white/80 flex items-center justify-center shadow-xl"
-                        style={{
-                          color: colors.primario,
-                          borderColor: `${colors.primario}35`,
-                          boxShadow: `0 16px 35px ${colors.primario}20`,
-                        }}
-                      >
-                        <Target className="w-7 h-7" />
-                      </div>
+            <div className="text-center sm:text-left sm:pl-8 pt-4 sm:pt-0" style={{ borderColor: 'var(--brand-border)' }}>
+              <p
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight"
+                style={{ color: 'var(--brand-secondary-light)' }}
+              >
+                {counts.students.toLocaleString()}+
+              </p>
+              <p
+                className="text-xs font-semibold uppercase tracking-wider mt-1"
+                style={{ color: 'var(--brand-ink)' }}
+              >
+                Comunidad Universitaria
+              </p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--brand-muted)' }}>
+                Estudiantes activos
+              </p>
+            </div>
 
-                      <div>
-                        <span
-                          className="inline-flex px-3 py-1 rounded-full text-xs font-black tracking-[0.2em] uppercase text-white mb-2"
-                          style={{
-                            background: `linear-gradient(135deg, ${colors.primario}, ${colors.secundario})`,
-                          }}
-                        >
-                          Propósito
-                        </span>
+            <div className="text-center sm:text-left sm:pl-8 pt-4 sm:pt-0" style={{ borderColor: 'var(--brand-border)' }}>
+              <p
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight"
+                style={{ color: 'var(--brand-ink)' }}
+              >
+                {counts.graduates.toLocaleString()}+
+              </p>
+              <p
+                className="text-xs font-semibold uppercase tracking-wider mt-1"
+                style={{ color: 'var(--brand-ink)' }}
+              >
+                Profesionales Titulados
+              </p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--brand-muted)' }}>
+                Aportando al desarrollo nacional
+              </p>
+            </div>
 
-                        <h3 className="text-2xl lg:text-3xl font-black text-slate-900">
-                          Misión
-                        </h3>
-                      </div>
-                    </div>
-
-                    <div
-                      className="text-slate-700 leading-relaxed content-html"
-                      dangerouslySetInnerHTML={{ __html: institucion?.institucion_mision || '' }}
-                    />
-                  </div>
-                )}
-
-                {activeTab === 'vision' && (
-                  <div className="space-y-5">
-                    <div className="flex items-center gap-4">
-                      <div
-                        className="w-14 h-14 rounded-2xl border bg-white/80 flex items-center justify-center shadow-xl"
-                        style={{
-                          color: colors.terciario,
-                          borderColor: `${colors.terciario}35`,
-                          boxShadow: `0 16px 35px ${colors.terciario}20`,
-                        }}
-                      >
-                        <Eye className="w-7 h-7" />
-                      </div>
-
-                      <div>
-                        <span
-                          className="inline-flex px-3 py-1 rounded-full text-xs font-black tracking-[0.2em] uppercase text-white mb-2"
-                          style={{
-                            background: `linear-gradient(135deg, ${colors.terciario}, ${colors.primario})`,
-                          }}
-                        >
-                          Futuro
-                        </span>
-
-                        <h3 className="text-2xl lg:text-3xl font-black text-slate-900">
-                          Visión
-                        </h3>
-                      </div>
-                    </div>
-
-                    <div
-                      className="text-slate-700 leading-relaxed content-html"
-                      dangerouslySetInnerHTML={{ __html: institucion?.institucion_vision || '' }}
-                    />
-                  </div>
-                )}
-              </div>
+            <div className="text-center sm:text-left sm:pl-8 pt-4 sm:pt-0" style={{ borderColor: 'var(--brand-border)' }}>
+              <p
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight"
+                style={{ color: 'var(--brand-primary-light)' }}
+              >
+                {counts.accreditation}%
+              </p>
+              <p
+                className="text-xs font-semibold uppercase tracking-wider mt-1"
+                style={{ color: 'var(--brand-ink)' }}
+              >
+                Calidad Académica
+              </p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--brand-muted)' }}>
+                Compromiso con la excelencia
+              </p>
             </div>
           </div>
         </div>
-  
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-24">
-          {[
-            { label: 'Años de Trayectoria', value: '+43', icon: Award, color: colors.primario },
-            { label: 'Egresados', value: '5000+', icon: Users, color: colors.secundario },
-            { label: 'Proyectos', value: '200+', icon: TrendingUp, color: colors.terciario },
-            { label: 'Especialidades', value: '5', icon: BookOpen, color: colors.primario }
-          ].map((stat, idx) => (
-            <div
-              key={idx}
-              className="group relative overflow-hidden rounded-[2rem] p-6 text-center border backdrop-blur-xl hover:-translate-y-2 transition-all duration-300"
-              style={{
-                background: `linear-gradient(135deg, ${hexToRgba(stat.color, 0.18)}, rgba(255,255,255,0.80))`,
-                borderColor: `${stat.color}35`,
-                boxShadow: `0 22px 55px rgba(15,23,42,0.10), 0 16px 35px ${stat.color}16`,
-              }}
-            >
-              <div
-                className="absolute -top-16 -right-16 w-40 h-40 rounded-full blur-3xl opacity-25 group-hover:opacity-45 transition-opacity"
-                style={{ backgroundColor: stat.color }}
-              />
+      </div>
 
-              <div className="relative z-10">
-                <stat.icon
-                  className="w-8 h-8 mx-auto mb-3 transition-transform group-hover:scale-110"
-                  style={{ color: stat.color }}
-                />
-
-                <div className="text-3xl font-black mb-1" style={{ color: stat.color }}>
-                  {stat.value}
-                </div>
-
-                <div className="text-sm text-slate-600 font-semibold">
-                  {stat.label}
+      {/* MODAL INTERACTIVO PARA ORGANIGRAMA */}
+      {showOrganigramModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/80 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setShowOrganigramModal(false)}
+        >
+          <div
+            className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Cabecera del Modal */}
+            <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+              <div className="flex items-center gap-3">
+                <Network className="w-5 h-5 text-stone-700" />
+                <div>
+                  <h4 className="text-base font-bold text-stone-900">
+                    Organigrama Institucional Oficial
+                  </h4>
+                  <p className="text-xs text-stone-500">
+                    {institucion.institucion_nombre} · Universidad Pública de El Alto
+                  </p>
                 </div>
               </div>
+
+              <div className="flex items-center gap-2">
+                {organigramaUrl && (
+                  <a
+                    href={organigramaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-stone-700 bg-white border border-stone-300 hover:bg-stone-50"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Descargar</span>
+                  </a>
+                )}
+                <button
+                  onClick={() => setShowOrganigramModal(false)}
+                  className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
-          ))}
+
+            {/* Contenido / Visor */}
+            <div className="p-6 overflow-y-auto flex-1 flex items-center justify-center bg-stone-100 min-h-[360px]">
+              {organigramaUrl ? (
+                isOrganigramaPdf ? (
+                  <iframe
+                    src={organigramaUrl}
+                    title="Organigrama Institucional PDF"
+                    className="w-full h-[65vh] rounded-lg border border-stone-200 bg-white shadow-sm"
+                  />
+                ) : (
+                  <img
+                    src={organigramaUrl}
+                    alt="Organigrama Institucional"
+                    className="max-w-full max-h-[65vh] object-contain rounded-lg border border-stone-200 bg-white p-2 shadow-sm"
+                  />
+                )
+              ) : (
+                <div className="text-center max-w-md p-8 bg-white rounded-xl border border-stone-200 shadow-sm">
+                  <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-4 text-stone-600">
+                    <Building2 className="w-6 h-6" />
+                  </div>
+                  <h5 className="text-base font-bold text-stone-900 mb-1">
+                    Estructura Jerárquica del Área
+                  </h5>
+                  <p className="text-xs text-stone-600 mb-6 leading-relaxed">
+                    La administración central actualizará el documento gráfico oficial del organigrama.
+                    La línea de mando institucional se rige por:
+                  </p>
+                  <div className="text-left text-xs space-y-2 text-stone-700 bg-stone-50 p-4 rounded-lg border border-stone-200">
+                    <p className="font-semibold text-stone-900">1. Honorable Consejo de Carrera</p>
+                    <p className="pl-4">2. Dirección de Carrera y Decanato de Área</p>
+                    <p className="pl-8">3. Coordinación Académica y Comisiones Docente-Estudiantil</p>
+                    <p className="pl-12">4. Sociedades Científicas y Gabinetes de Taller</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Pie del Modal */}
+            <div className="px-6 py-3 border-t border-stone-200 bg-stone-50 flex items-center justify-between text-xs text-stone-500">
+              <span>Resolución Rectoral UPEA</span>
+              <button
+                onClick={() => setShowOrganigramModal(false)}
+                className="px-4 py-1.5 rounded-md text-xs font-semibold text-stone-700 bg-white border border-stone-300 hover:bg-stone-100 transition-colors"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
         </div>
- 
-        <VideoSection colors={colors} institucion={institucion} />
-      </div>
+      )}
     </section>
-  );
-}
-  
-
-function VideoSection({ colors, institucion }: { colors: any, institucion: DescripcionInstitucion | null }) {
-  const videoUrl = institucion?.institucion_link_video_vision;
-
-  if (!videoUrl) return null;
- 
-  const getYouTubeId = (url: string) => {
-    if (url.includes('youtube.com/embed/')) {
-      return url.split('embed/')[1].split('?')[0];
-    }
-
-    const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
-    return match ? match[1] : null;
-  };
-
-  const videoId = getYouTubeId(videoUrl);
-
-  if (!videoId) return null;
-
-  return (
-    <div className="mt-24">
-      <div className="text-center mb-12 space-y-4">
-        <h3
-          className="text-3xl lg:text-4xl font-black"
-          style={{
-            background: `linear-gradient(135deg, ${colors.primario}, ${colors.terciario}, ${colors.secundario})`,
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-          }}
-        >
-          Nuestra Visión en Acción
-        </h3>
-
-        <p className="text-slate-600 max-w-2xl mx-auto">
-          Descubre nuestro compromiso con la excelencia y la innovación.
-        </p>
-      </div>
-
-      <div className="relative w-full max-w-5xl mx-auto">
-        <div
-          className="relative aspect-video rounded-[2rem] overflow-hidden shadow-2xl border-4 bg-white"
-          style={{
-            borderColor: hexToRgba(colors.primario, 0.35),
-            boxShadow: `0 30px 85px rgba(15,23,42,0.18), 0 22px 55px ${hexToRgba(colors.primario, 0.22)}`,
-          }}
-        >
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&controls=1`}
-            title="Video Institucional"
-            className="absolute inset-0 w-full h-full"
-            allow="fullscreen"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-            sandbox="allow-same-origin allow-scripts allow-presentation allow-popups allow-popups-to-escape-sandbox"
-          />
-        </div>
- 
-        <div
-          className="absolute -inset-4 rounded-[2.5rem] opacity-20 blur-xl -z-10 pointer-events-none"
-          style={{
-            background: `radial-gradient(circle, ${colors.primario} 0%, ${colors.terciario} 45%, transparent 75%)`,
-          }}
-        />
-      </div>
-    </div>
   );
 }

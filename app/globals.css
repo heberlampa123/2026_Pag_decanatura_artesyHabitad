@@ -5,17 +5,17 @@
 
 :root {
   /* ==========================================
-    TEMA ARQUITECTURA - CLARO / PROFESIONAL
-    ========================================== */
+     SISTEMA DE DISEÑO EDITORIAL - CIENCIAS Y ARTES
+     ========================================== */
 
-  --background: #f7f4ef;
-  --foreground: #1f2933;
+  --background: #fafaf7;
+  --foreground: #1c1917;
 
   --card: #ffffff;
-  --card-foreground: #1f2933;
+  --card-foreground: #1c1917;
 
   --popover: #ffffff;
-  --popover-foreground: #1f2933;
+  --popover-foreground: #1c1917;
 
   --primary: #2f4f7f;
   --primary-foreground: #ffffff;
@@ -23,39 +23,73 @@
   --secondary: #c46a3a;
   --secondary-foreground: #ffffff;
 
-  --muted: #e8e2d8;
-  --muted-foreground: #667085;
+  --muted: #f3f1eb;
+  --muted-foreground: #78716c;
 
-  --accent: #b46a3c;
+  --accent: #c46a3a;
   --accent-foreground: #ffffff;
 
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  --border: #ded6ca;
-  --input: #ffffff;
+  --border: #e7e5e4;
+  --input: #e7e5e4;
   --ring: #2f4f7f;
 
-  --chart-1: #2f4f7f;
-  --chart-2: #c46a3a;
-  --chart-3: #8a9a5b;
-  --chart-4: #6b7280;
-  --chart-5: #a16207;
+  --radius: 0.75rem;
 
-  --radius: 0.875rem;
+  /* Colores dinámicos institucionales (inyectados desde API colorinstitucion[0]) */
+  --brand-primary: #345FFD;
+  --brand-secondary: #E45E18;
+  --brand-tertiary: #000000;
+  --brand-on-primary: #FFFFFF;
+  --brand-on-secondary: #FFFFFF;
 
-  /* Colores dinámicos de la institución */
-  --color-primario: #2f4f7f;
-  --color-secundario: #c46a3a;
-  --color-terciario: #1f2933;
+  /* Matices dinámicos en Modo Claro */
+  --brand-surface: color-mix(in srgb, var(--brand-primary) 4%, #FFFFFF);
+  --brand-surface-card: color-mix(in srgb, var(--brand-primary) 2%, #F8FAFC);
+  --brand-primary-soft: color-mix(in srgb, var(--brand-primary) 12%, #FFFFFF);
+  --brand-secondary-soft: color-mix(in srgb, var(--brand-secondary) 14%, #FFFFFF);
+  --brand-border: color-mix(in srgb, var(--brand-primary) 16%, #E2E8F0);
+  --brand-ink: color-mix(in srgb, var(--brand-tertiary) 80%, #0F172A);
+  --brand-muted: color-mix(in srgb, var(--brand-tertiary) 55%, #64748B);
+  --brand-primary-light: var(--brand-primary);
+  --brand-secondary-light: var(--brand-secondary);
+  --brand-primary-glow: color-mix(in srgb, var(--brand-primary) 18%, transparent);
+  --brand-secondary-glow: color-mix(in srgb, var(--brand-secondary) 16%, transparent);
 
-  --color-primario-rgb: 47, 79, 127;
-  --color-secundario-rgb: 196, 106, 58;
+  /* Compatibilidad */
+  --color-primario: var(--brand-primary);
+  --color-secundario: var(--brand-secondary);
+  --color-terciario: var(--brand-tertiary);
+
+  --color-primario-rgb: 52, 95, 253;
+  --color-secundario-rgb: 228, 94, 24;
+}
+
+.dark {
+  --background: var(--brand-surface);
+  --foreground: #F8FAFC;
+  --card: var(--brand-surface-card);
+  --card-foreground: #F8FAFC;
+  --border: var(--brand-border);
+
+  /* Matices dinámicos en Modo Oscuro */
+  --brand-surface: color-mix(in srgb, var(--brand-tertiary) 65%, #09090B);
+  --brand-surface-card: color-mix(in srgb, var(--brand-tertiary) 50%, #111827);
+  --brand-primary-light: color-mix(in srgb, var(--brand-primary) 75%, #FFFFFF);
+  --brand-secondary-light: color-mix(in srgb, var(--brand-secondary) 75%, #FFFFFF);
+  --brand-primary-glow: color-mix(in srgb, var(--brand-primary) 28%, transparent);
+  --brand-secondary-glow: color-mix(in srgb, var(--brand-secondary) 22%, transparent);
+  --brand-primary-soft: color-mix(in srgb, var(--brand-primary) 22%, #09090B);
+  --brand-secondary-soft: color-mix(in srgb, var(--brand-secondary) 22%, #09090B);
+  --brand-border: color-mix(in srgb, var(--brand-primary) 25%, rgba(255, 255, 255, 0.12));
+  --brand-ink: #F8FAFC;
+  --brand-muted: #94A3B8;
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -85,408 +119,324 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
-
-  --color-institucion: var(--color-primario);
-  --color-institucion-dark: var(--color-secundario);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 /* ==========================================
-   BASE
-========================================== */
+   BASE EDITORIAL
+   ========================================== */
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/40;
   }
 
   html {
     scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
   }
 
   body {
-    @apply text-foreground;
+    background-color: var(--brand-surface);
+    color: var(--brand-ink);
     min-height: 100vh;
-    background:
-      radial-gradient(circle at 12% 8%, rgba(var(--color-primario-rgb), 0.10), transparent 28%),
-      radial-gradient(circle at 88% 10%, rgba(var(--color-secundario-rgb), 0.13), transparent 30%),
-      linear-gradient(180deg, #faf7f1 0%, #f7f4ef 42%, #efe8dc 100%);
     overflow-x: hidden;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: -2;
-    opacity: 0.18;
-    background-image:
-      linear-gradient(to right, rgba(31, 41, 51, 0.18) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(31, 41, 51, 0.18) 1px, transparent 1px);
-    background-size: 36px 36px;
-  }
-
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: -1;
-    background:
-      linear-gradient(120deg, rgba(255, 255, 255, 0.65), transparent 35%),
-      radial-gradient(circle at bottom right, rgba(var(--color-secundario-rgb), 0.08), transparent 32%);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 300ms ease, color 300ms ease;
   }
 
   ::selection {
     color: #ffffff;
-    background: var(--color-secundario);
+    background: var(--color-secundario, #c46a3a);
   }
 
   a {
     text-decoration: none;
-  }
-
-  img {
-    max-width: 100%;
+    color: inherit;
   }
 }
 
 /* ==========================================
-   UTILIDADES
-========================================== */
+   UTILIDADES EDITORIALES
+   ========================================== */
 
 @layer utilities {
-  .gradient-green-plata {
-    background:
-      linear-gradient(135deg, rgba(var(--color-primario-rgb), 0.95), rgba(var(--color-secundario-rgb), 0.85)),
-      linear-gradient(180deg, #ffffff, #f7f4ef);
+  /* Tarjetas sobrias con microinteracción física refinada (emil-design-eng) */
+  .editorial-card {
+    background-color: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
   }
 
-  .gradient-text {
-    background: linear-gradient(
-      90deg,
-      var(--color-primario),
-      var(--color-secundario)
-    );
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
+  .editorial-card:hover {
+    transform: translateY(-2px);
+    border-color: #d6d3d1;
+    box-shadow: 0 8px 24px -6px rgba(28, 25, 23, 0.06);
   }
 
-  .glow-green {
-    box-shadow: 0 18px 45px rgba(var(--color-primario-rgb), 0.16);
+  /* Microinteracción táctil activa para botones */
+  .interactive-button {
+    transition: transform 120ms ease-out, opacity 120ms ease-out, background-color 120ms ease-out;
   }
 
-  .glow-green-lg {
-    box-shadow: 0 25px 70px rgba(var(--color-primario-rgb), 0.22);
+  .interactive-button:active {
+    transform: scale(0.97);
   }
 
-  .border-gradient {
-    border: 1px solid rgba(var(--color-primario-rgb), 0.25);
-    background:
-      linear-gradient(#ffffff, #ffffff) padding-box,
-      linear-gradient(135deg, rgba(var(--color-primario-rgb), 0.45), rgba(var(--color-secundario-rgb), 0.45)) border-box;
-  }
-
-  .tech-card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 1.25rem;
-    border: 1px solid rgba(31, 41, 51, 0.10);
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 18px 45px rgba(31, 41, 51, 0.08);
-    transition: all 0.3s ease;
-  }
-
-  .tech-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.28;
-    background-image:
-      linear-gradient(to right, rgba(31, 41, 51, 0.09) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(31, 41, 51, 0.09) 1px, transparent 1px);
+  /* Cuadrícula técnica arquitectónica / Blueprint drafting grid */
+  .bg-drafting-grid {
+    background-image: 
+      linear-gradient(to right, rgba(28, 25, 23, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(28, 25, 23, 0.04) 1px, transparent 1px);
     background-size: 28px 28px;
   }
 
-  .tech-card:hover {
-    transform: translateY(-6px);
-    border-color: rgba(var(--color-secundario-rgb), 0.45);
-    box-shadow: 0 26px 70px rgba(31, 41, 51, 0.14);
-  }
-
-  .floating-animation {
-    animation: floating 3s ease-in-out infinite;
-  }
-
-  .pulse-glow {
-    animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  .line-animation {
-    background-image: linear-gradient(
-      90deg,
-      transparent 0%,
-      transparent 45%,
-      rgba(var(--color-primario-rgb), 0.25) 50%,
-      transparent 55%,
-      transparent 100%
-    );
-    background-size: 200% 100%;
-    animation: scan 3s linear infinite;
-  }
-
-  .bg-construction-grid {
-    background-size: 38px 38px;
-    background-image:
-      linear-gradient(to right, rgba(31, 41, 51, 0.10) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(31, 41, 51, 0.10) 1px, transparent 1px);
-  }
-
-  .navbar-glass-dynamic {
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(18px);
-    border-bottom: 1px solid rgba(31, 41, 51, 0.10);
-    box-shadow: 0 18px 45px rgba(31, 41, 51, 0.08);
-  }
-
-  .logo-3d-container {
-    perspective: 1000px;
-    transform-style: preserve-3d;
-  }
-
-  .logo-spin-slow {
-    animation: spin-slow-3d 15s linear infinite;
-    transform-style: preserve-3d;
-  }
-
-  .text-dynamic-primary {
-    color: var(--color-primario);
-  }
-
-  .text-dynamic-secondary {
-    color: var(--color-secundario);
-  }
-
-  .border-dynamic {
-    border-color: var(--color-primario);
-  }
-
-  .architecture-surface {
-    background: rgba(255, 255, 255, 0.82);
-    border: 1px solid rgba(31, 41, 51, 0.10);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 18px 45px rgba(31, 41, 51, 0.08);
-  }
-
-  .architecture-grid-soft {
-    background-image:
-      linear-gradient(to right, rgba(31, 41, 51, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(31, 41, 51, 0.08) 1px, transparent 1px);
+  .bg-drafting-grid-dark {
+    background-image: 
+      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
     background-size: 32px 32px;
   }
 
-  .architecture-line {
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(var(--color-primario-rgb), 0.7),
-      rgba(var(--color-secundario-rgb), 0.7),
-      transparent
-    );
+  /* ==========================================
+     ENSAMBLE ROMPECABEZAS (PUZZLE ASSEMBLY)
+     Física de resorte emil-design-eng: cubic-bezier(0.16, 1, 0.3, 1)
+     ========================================== */
+  .puzzle-container {
+    perspective: 1200px;
   }
 
-  .animate-spin-slow {
-    animation: spin-slow 20s linear infinite;
+  .puzzle-piece {
+    transition: transform 850ms cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 650ms ease-out,
+                box-shadow 300ms ease-out,
+                border-color 300ms ease-out;
+    will-change: transform, opacity;
+  }
+
+  /* Estado previo al ensamblaje (separado en 4 esquinas cardinales) */
+  .puzzle-pending .puzzle-piece-nw {
+    transform: translate3d(-36px, -32px, 0) scale(0.94);
+    opacity: 0;
+  }
+
+  .puzzle-pending .puzzle-piece-ne {
+    transform: translate3d(36px, -32px, 0) scale(0.94);
+    opacity: 0;
+  }
+
+  .puzzle-pending .puzzle-piece-sw {
+    transform: translate3d(-36px, 32px, 0) scale(0.94);
+    opacity: 0;
+  }
+
+  .puzzle-pending .puzzle-piece-se {
+    transform: translate3d(36px, 32px, 0) scale(0.94);
+    opacity: 0;
+  }
+
+  /* Estado ensamblado (se unen en el centro perfectamente) */
+  .puzzle-assembled .puzzle-piece {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+
+  /* Delays secuenciales naturales de ensamble */
+  .puzzle-assembled .puzzle-piece-nw { transition-delay: 50ms; }
+  .puzzle-assembled .puzzle-piece-ne { transition-delay: 150ms; }
+  .puzzle-assembled .puzzle-piece-sw { transition-delay: 250ms; }
+  .puzzle-assembled .puzzle-piece-se { transition-delay: 350ms; }
+
+  /* Barra de progreso del Hero Slider */
+  @keyframes heroProgressFill {
+    from {
+      width: 0%;
+    }
+    to {
+      width: 100%;
+    }
+  }
+
+  .hero-progress-bar {
+    animation-name: heroProgressFill;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  /* Animación de flotación 3D para Logo Protagonista */
+  @keyframes floatLogo {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes floatShadow {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 0.45;
+    }
+    50% {
+      transform: scale(0.82);
+      opacity: 0.22;
+    }
+  }
+
+  .animate-float-logo {
+    animation: floatLogo 4.5s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-float-shadow {
+    animation: floatShadow 4.5s ease-in-out infinite;
+    will-change: transform, opacity;
   }
 }
 
 /* ==========================================
-   CONTENIDO HTML DE LA API
-========================================== */
+   CONTENIDO HTML ENRIQUECIDO DE LA API
+   ========================================== */
+
+.content-html {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #44403c;
+}
 
 .content-html h2,
 .content-html h3,
 .content-html h4 {
-  color: var(--color-primario, #2f4f7f);
-  font-size: 1.5rem;
-  font-weight: 800;
-  margin-top: 1.5rem;
+  color: #1c1917;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-top: 1.75rem;
   margin-bottom: 0.75rem;
-  letter-spacing: -0.02em;
 }
+
+.content-html h2 { font-size: 1.625rem; }
+.content-html h3 { font-size: 1.375rem; }
+.content-html h4 { font-size: 1.125rem; }
 
 .content-html p {
-  margin-bottom: 1rem;
-  line-height: 1.8;
-  color: #344054;
+  margin-bottom: 1.25rem;
 }
 
-.content-html ul {
-  list-style-type: disc;
+.content-html ul,
+.content-html ol {
   padding-left: 1.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
+
+.content-html ul { list-style-type: disc; }
+.content-html ol { list-style-type: decimal; }
 
 .content-html li {
-  margin-bottom: 0.5rem;
-  color: #344054;
-  line-height: 1.75;
+  margin-bottom: 0.375rem;
 }
 
 .content-html strong {
-  color: #101828;
-  font-weight: 800;
+  color: #1c1917;
+  font-weight: 600;
 }
 
 .content-html a {
-  color: var(--color-secundario, #c46a3a);
-  font-weight: 700;
+  color: var(--brand-primary-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ==========================================
-   ANIMACIONES
-========================================== */
-
-@keyframes floating {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-10px);
-  }
+   PROPAGACIÓN GLOBAL DE TOKENS DE MARCA EN MODO OSCURO
+   Asegura que páginas secundarias respondan al instante al cambio de tema
+   ========================================== */
+.dark .content-html {
+  color: #cbd5e1;
 }
 
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-15px);
-  }
+.dark .content-html h2,
+.dark .content-html h3,
+.dark .content-html h4,
+.dark .content-html strong {
+  color: #f8fafc;
 }
 
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 22px rgba(var(--color-primario-rgb), 0.18);
-  }
-
-  50% {
-    box-shadow: 0 0 42px rgba(var(--color-secundario-rgb), 0.28);
-  }
+.dark main section:not([id="hero"]),
+.dark main > div.min-h-screen {
+  background-color: var(--brand-surface) !important;
+  border-color: var(--brand-border) !important;
 }
 
-@keyframes particle-float {
-  0% {
-    transform: translateY(0) translateX(0);
-    opacity: 0;
-  }
-
-  15% {
-    opacity: 1;
-  }
-
-  55% {
-    transform: translateY(-22px) translateX(10px);
-    opacity: 0.65;
-  }
-
-  100% {
-    transform: translateY(-52px) translateX(-12px);
-    opacity: 0;
-  }
+.dark main article,
+.dark main aside > div,
+.dark main .bg-white,
+.dark main .bg-stone-50,
+.dark main .bg-slate-50 {
+  background-color: var(--brand-surface-card) !important;
+  border-color: var(--brand-border) !important;
 }
 
-@keyframes scan {
-  0% {
-    background-position: 200% 0;
-  }
-
-  100% {
-    background-position: -200% 0;
-  }
+.dark main .text-stone-900,
+.dark main .text-slate-900,
+.dark main .text-gray-900,
+.dark main .text-stone-800,
+.dark main .text-slate-800 {
+  color: var(--brand-ink) !important;
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: 0% center;
-  }
-
-  100% {
-    background-position: 200% center;
-  }
+.dark main .text-stone-600,
+.dark main .text-stone-700,
+.dark main .text-stone-500,
+.dark main .text-slate-600,
+.dark main .text-slate-500 {
+  color: var(--brand-muted) !important;
 }
 
-@keyframes slideProgress {
-  0% {
-    width: 0%;
-  }
-
-  100% {
-    width: 100%;
-  }
+.dark main .border-stone-200,
+.dark main .border-stone-100,
+.dark main .border-slate-200 {
+  border-color: var(--brand-border) !important;
 }
 
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
-  }
+/* ==========================================
+   ACCESIBILIDAD (prefers-reduced-motion)
+   ========================================== */
 
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes spin-slow-3d {
-  0% {
-    transform: rotateY(0deg);
-  }
-
-  100% {
-    transform: rotateY(360deg);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 /* ==========================================
-   SCROLLBAR
-========================================== */
+   SCROLLBAR SOBRIO
+   ========================================== */
 
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #efe8dc;
+  background: #f5f5f4;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    180deg,
-    var(--color-primario),
-    var(--color-secundario)
-  );
+  background: #d6d3d1;
   border-radius: 999px;
-  border: 2px solid #efe8dc;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-secundario);
+  background: #a8a29e;
 }

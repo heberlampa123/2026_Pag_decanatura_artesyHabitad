@@ -14,6 +14,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { api, DescripcionInstitucion } from '@/lib/api';
+import { extractSafeGoogleMapSrc } from '@/lib/utils';
 
 export default function Contactos() {
   const [institucion, setInstitucion] = useState<DescripcionInstitucion | null>(null);
@@ -370,10 +371,10 @@ export default function Contactos() {
                 boxShadow: `0 24px 70px rgba(15,23,42,0.12), 0 18px 45px ${colors.primario}12, inset 0 1px 0 rgba(255,255,255,0.90)`,
               }}
             >
-              {institucion?.institucion_api_google_map ? (
+              {extractSafeGoogleMapSrc(institucion?.institucion_api_google_map) ? (
                 <div className="relative w-full h-80 md:h-96 rounded-[1.5rem] overflow-hidden">
                   <iframe
-                    src={institucion.institucion_api_google_map}
+                    src={extractSafeGoogleMapSrc(institucion?.institucion_api_google_map)!}
                     width="100%"
                     height="100%"
                     style={{ border: 0 }}

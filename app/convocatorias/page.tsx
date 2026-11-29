@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
-import Navbar from '@/components/navbar';
-import Footer from '@/components/footer';
 import ConvocatoriasContent from '@/components/convocatorias-content';
 import PageHero from '@/components/page-hero';
 
@@ -91,7 +89,6 @@ export default function ConvocatoriasPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
 
       <PageHero
         title="Convocatorias"
@@ -100,7 +97,6 @@ export default function ConvocatoriasPage() {
       />
 
       <ConvocatoriasContent colors={colors} />
-      <Footer />
     </div>
   );
 }

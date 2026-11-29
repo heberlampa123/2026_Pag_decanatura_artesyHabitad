@@ -1,51 +1,45 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTheme } from 'next-themes';
 import { Sun, Moon } from 'lucide-react';
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
- 
+
   useEffect(() => {
     setMounted(true);
-    const saved = localStorage.getItem('theme') as 'light' | 'dark' | null;
-    const system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    const initial = saved || system;
-    
-    setTheme(initial);
-    document.documentElement.classList.toggle('light', initial === 'light');
   }, []);
- 
-  useEffect(() => {
-    if (!mounted) return;
-    
-    document.documentElement.classList.toggle('light', theme === 'light');
-    localStorage.setItem('theme', theme);
-  }, [theme, mounted]);
 
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
-  };
+  if (!mounted) {
+    return (
+      <div
+        className="w-9 h-9 rounded-lg border border-transparent"
+        aria-hidden="true"
+      />
+    );
+  }
 
-  if (!mounted) return null; 
+  const isDark = resolvedTheme === 'dark';
 
   return (
     <button
-      onClick={toggleTheme}
-      className="p-2.5 rounded-xl border transition-all duration-300 hover:scale-110 hover:shadow-lg"
+      type="button"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      className="inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors duration-300 active:scale-95 hover:opacity-90"
       style={{
-        borderColor: 'var(--color-primario)',
-        backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
-        color: theme === 'dark' ? '#fbbf24' : '#f59e0b'
+        backgroundColor: 'var(--brand-surface-card)',
+        borderColor: 'var(--brand-border)',
+        color: isDark ? 'var(--brand-primary-light)' : 'var(--brand-ink)',
       }}
-      aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}
-      title={theme === 'dark' ? 'Modo Claro' : 'Modo Oscuro'}
+      aria-label={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
+      title={isDark ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
     >
-      {theme === 'dark' ? (
-        <Sun className="w-5 h-5 transition-transform hover:rotate-12" />
+      {isDark ? (
+        <Sun className="w-4 h-4 transition-transform duration-300 hover:rotate-12" />
       ) : (
-        <Moon className="w-5 h-5 transition-transform hover:-rotate-12" />
+        <Moon className="w-4 h-4 transition-transform duration-300 hover:-rotate-12" />
       )}
     </button>
   );
