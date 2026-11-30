@@ -1,8 +1,30 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { AlertTriangle, RefreshCw, X, Server } from 'lucide-react';
-import { serverStatus, ServerStatus, api } from '@/lib/api';
+import { AlertTriangle, RefreshCw, X } from 'lucide-react';
+import { serverStatus, ServerStatus, ServerErrorKind, api } from '@/lib/api';
+
+/** Textos del aviso según el tipo de falla detectada en lib/api.ts */
+const BANNER_COPY: Record<ServerErrorKind, { badge: string; title: string; description: string }> = {
+  network: {
+    badge: 'Sin conexión',
+    title: 'No se pudo contactar al servidor de datos',
+    description:
+      'El portal no logró comunicarse con apiadministrador.upea.bo. Revisa tu conexión a internet o inténtalo nuevamente en unos minutos.',
+  },
+  auth: {
+    badge: 'Acceso denegado',
+    title: 'La API rechazó la solicitud',
+    description:
+      'El servidor de datos está en línea, pero no autorizó el acceso. Verifica el token (NEXT_PUBLIC_API_TOKEN) y que el dominio del portal esté autorizado en la API.',
+  },
+  server: {
+    badge: 'Error del servidor',
+    title: 'El servidor de datos presenta fallas',
+    description:
+      'El servidor de datos institucional respondió con un error interno o está en mantenimiento.',
+  },
+};
 
 export default function ServerStatusBanner() {
   const [status, setStatus] = useState<ServerStatus>({ isError: false });
@@ -38,7 +60,8 @@ export default function ServerStatusBanner() {
     return null;
   }
 
-  const errorCode = status.statusCode || 502;
+  const copy = BANNER_COPY[status.kind ?? 'server'];
+  const badge = status.statusCode ? `${copy.badge} · Error ${status.statusCode}` : copy.badge;
 
   return (
     <aside
@@ -57,17 +80,23 @@ export default function ServerStatusBanner() {
           <div className="space-y-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-extrabold uppercase tracking-wider text-[11px] bg-stone-950 text-amber-300 px-2 py-0.5 rounded">
-                Servidor Central: Error {errorCode}
+                {badge}
               </span>
               <span className="font-bold text-stone-950">
-                Aviso de Mantenimiento del Sistema
+                {copy.title}
               </span>
             </div>
 
             <p className="text-stone-900 leading-snug">
-              El microservicio de datos institucional (<code>apiadministrador.upea.bo</code>) se encuentra temporalmente fuera de línea. 
-              El administrador del sistema lo restablecerá mañana. Mientras tanto, <strong>el portal opera con datos institucionales de contingencia</strong> para que puedas navegarlo y revisarlo con normalidad.
+              {copy.description}{' '}
+              Mientras tanto, <strong>el portal muestra datos institucionales de respaldo</strong>.
             </p>
+
+            {status.message && (
+              <p className="text-stone-800 text-[11px] leading-snug">
+                Detalle del servidor: <code>{status.message}</code>
+              </p>
+            )}
           </div>
         </div>
 

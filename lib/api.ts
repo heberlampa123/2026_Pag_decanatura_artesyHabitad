@@ -11,11 +11,20 @@ const INSTITUCION_ID = process.env.NEXT_PUBLIC_INSTITUCION_ID || '63';
 const AREA_ID = 6;
 
 // ============================================
-// MONITOREO DE ESTADO DEL SERVIDOR (502 / 5xx)
+// MONITOREO DE ESTADO DEL SERVIDOR
 // ============================================
+
+/**
+ * Tipo de falla detectada al consultar la API:
+ * - 'network': no hubo respuesta (sin conexión, DNS, CORS bloqueado, servidor apagado).
+ * - 'auth':    la API respondió 401/403 (token ausente o inválido, dominio no autorizado).
+ * - 'server':  la API respondió 5xx (error interno, mantenimiento, 502/503/504).
+ */
+export type ServerErrorKind = 'network' | 'auth' | 'server';
 
 export interface ServerStatus {
   isError: boolean;
+  kind?: ServerErrorKind;
   statusCode?: number;
   message?: string;
   endpoint?: string;
@@ -50,6 +59,16 @@ export const serverStatus = {
   },
 };
 
+/** Extrae el campo "message" del cuerpo JSON de error de la API, si existe. */
+async function readApiErrorMessage(response: Response): Promise<string | undefined> {
+  try {
+    const body = await response.json();
+    return typeof body?.message === 'string' && body.message.trim() ? body.message.trim() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 // Cliente HTTP base
 const apiClient = {
   baseUrl: API_V2,
@@ -65,48 +84,58 @@ const apiClient = {
       ...(options?.headers as Record<string, string> | undefined),
     };
 
+    const fetchOptions: RequestInit = {
+      ...options,
+      headers,
+    };
+    if (!fetchOptions.cache && !fetchOptions.next) {
+      fetchOptions.cache = 'no-store';
+    }
+
+    // 1) Error de red: no llegó ninguna respuesta del servidor.
+    let response: Response;
     try {
-      const fetchOptions: RequestInit = {
-        ...options,
-        headers,
-      };
-      if (!fetchOptions.cache && !fetchOptions.next) {
-        fetchOptions.cache = 'no-store';
-      }
-
-      const response = await fetch(url, fetchOptions);
-
-      if (!response.ok) {
-        // Capturar errores 500, 502, 503, 504 u otros de la rama 5xx
-        if (response.status >= 500 && response.status < 600) {
-          serverStatus.set({
-            isError: true,
-            statusCode: response.status,
-            endpoint: url,
-            message: `El microservicio central (${new URL(this.baseUrl).hostname}) respondió con error HTTP ${response.status} (${response.statusText || 'Error de servidor'}). El administrador restablecerá el servicio.`,
-            timestamp: Date.now(),
-          });
-        }
-        throw new Error(`Error ${response.status}: ${response.statusText}`);
-      }
-
-      // Si la respuesta fue exitosa y estábamos en estado de error, se restablece
-      if (currentServerStatus.isError) {
-        serverStatus.set({ isError: false });
-      }
-
-      return (await response.json()) as Promise<T>;
-    } catch (err: any) {
-      // Si fue error de red (Failed to fetch típicamente por 502 Nginx sin CORS)
+      response = await fetch(url, fetchOptions);
+    } catch (err) {
       serverStatus.set({
         isError: true,
-        statusCode: 502,
+        kind: 'network',
         endpoint: url,
-        message: `El servidor central de datos (${new URL(this.baseUrl).hostname}) se encuentra temporalmente en mantenimiento o fuera de línea (Error 502 Bad Gateway).`,
+        message: 'No se pudo conectar con el servidor de datos (sin conexión, bloqueo de red o servidor apagado).',
         timestamp: Date.now(),
       });
       throw err;
     }
+
+    // 2) El servidor respondió, pero con un código de error.
+    if (!response.ok) {
+      const apiMessage = await readApiErrorMessage(response);
+      const kind: ServerErrorKind | null =
+        response.status === 401 || response.status === 403
+          ? 'auth'
+          : response.status >= 500
+            ? 'server'
+            : null; // 404 y otros 4xx: fallo puntual de un recurso, no se muestra el aviso global
+
+      if (kind) {
+        serverStatus.set({
+          isError: true,
+          kind,
+          statusCode: response.status,
+          endpoint: url,
+          message: apiMessage || response.statusText || undefined,
+          timestamp: Date.now(),
+        });
+      }
+      throw new Error(`Error ${response.status}: ${apiMessage || response.statusText}`);
+    }
+
+    // 3) Respuesta exitosa: si había un aviso activo, se retira.
+    if (currentServerStatus.isError) {
+      serverStatus.set({ isError: false });
+    }
+
+    return (await response.json()) as T;
   },
 
   institutionEndpoint(path: string): string {
