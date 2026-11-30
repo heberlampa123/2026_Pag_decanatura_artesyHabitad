@@ -15,7 +15,10 @@ export default async function Home({ searchParams }: HomeProps) {
   const initialVariant: HeroVariantId =
     heroParam === 1 || heroParam === 2 || heroParam === 3
       ? heroParam
-      : ((Math.floor(Math.random() * 3) + 1) as HeroVariantId);
+      : // Elección aleatoria intencional: se ejecuta una sola vez por petición en el servidor
+        // (Server Component), por lo que no hay re-renderizados ni errores de hidratación.
+        // eslint-disable-next-line react-hooks/purity
+        ((Math.floor(Math.random() * 3) + 1) as HeroVariantId);
 
   return (
     <>

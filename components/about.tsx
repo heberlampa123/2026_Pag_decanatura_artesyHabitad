@@ -7,14 +7,11 @@ import {
   GraduationCap,
   Network,
   Download,
-  ExternalLink,
   X,
   Maximize2,
   CheckCircle2,
   Building2,
-  Layers,
   Sparkles,
-  Compass,
 } from 'lucide-react';
 import { api, utils, DescripcionInstitucion } from '@/lib/api';
 import { sanitizeHtml } from '@/lib/sanitize';

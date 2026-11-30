@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
@@ -8,8 +8,9 @@ import ServerStatusBanner from '@/components/server-status-banner';
 import { ThemeBrandProvider } from '@/components/theme-brand-provider';
 import './globals.css';
 
-const _geist = Geist({ subsets: ['latin'] });
-const _geistMono = Geist_Mono({ subsets: ['latin'] });
+// Tipografía principal del sitio. Se expone como la variable CSS --font-geist,
+// que app/globals.css usa en --font-sans.
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
 
 export const metadata: Metadata = {
   title: 'ÁREA DE CIENCIAS Y ARTES - UPEA',
@@ -39,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="es" className={`${geist.variable} scroll-smooth`} suppressHydrationWarning>
       <body className="font-sans antialiased bg-background text-foreground min-h-screen flex flex-col transition-colors duration-300">
         <ThemeBrandProvider>
           <DynamicFavicon />
