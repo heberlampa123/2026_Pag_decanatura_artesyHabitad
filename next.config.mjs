@@ -25,9 +25,11 @@ const nextConfig = {
       ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com"
       : "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com";
 
+    // El navegador ya no llama a apiadministrador.upea.bo: usa el proxy interno /api/upea ('self').
+    // En producción solo se permite el propio portal y la analítica de Vercel.
     const connectSrc = isDev
-      ? "connect-src 'self' http: https: ws: wss: https://apiadministrador.upea.bo https://vitals.vercel-insights.com https://va.vercel-scripts.com"
-      : "connect-src 'self' https://apiadministrador.upea.bo https://vitals.vercel-insights.com https://va.vercel-scripts.com https:";
+      ? "connect-src 'self' http: https: ws: wss: https://vitals.vercel-insights.com https://va.vercel-scripts.com"
+      : "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com";
 
     const cspDirectives = [
       "default-src 'self'",

@@ -1,12 +1,17 @@
 // lib/api.ts
 
+import { fetchUpea } from './upea-upstream';
+
 // ============================================
 // CONFIGURACIÓN Y CLIENTE HTTP
 // ============================================
 
+// URL pública usada solo para construir enlaces de imágenes (no requiere token).
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://apiadministrador.upea.bo';
-const API_V2 = process.env.NEXT_PUBLIC_API_V2 || 'https://apiadministrador.upea.bo/api/v2';
-const API_TOKEN = process.env.NEXT_PUBLIC_API_TOKEN || '';
+// Ruta del proxy interno (app/api/upea/[...path]/route.ts) que usan los componentes del navegador.
+const PROXY_BASE = '/api/upea';
+// En el navegador, cuánto tiempo (ms) se reutiliza una respuesta ya recibida.
+const CLIENT_CACHE_MS = 60_000;
 const INSTITUCION_ID = process.env.NEXT_PUBLIC_INSTITUCION_ID || '63';
 const AREA_ID = 6;
 
@@ -69,33 +74,58 @@ async function readApiErrorMessage(response: Response): Promise<string | undefin
   }
 }
 
+/**
+ * Caché del navegador para no repetir la misma petición:
+ * - si varios componentes piden el mismo endpoint a la vez, comparten una sola petición;
+ * - si se vuelve a pedir dentro de CLIENT_CACHE_MS, se reutiliza la respuesta.
+ * Se devuelve una copia (structuredClone) para que ningún componente modifique los datos de otro.
+ */
+const clientCache = new Map<string, { promise: Promise<unknown>; expires: number }>();
+
+const isBrowser = () => typeof window !== 'undefined';
+
+/**
+ * Hace la petición según dónde se ejecute el código:
+ * - Navegador → proxy interno /api/upea/... (sin token).
+ * - Servidor  → API institucional directa con token (lib/upea-upstream.ts).
+ */
+function requestUpea(endpoint: string, options?: RequestInit): Promise<Response> {
+  if (isBrowser()) {
+    return fetch(`${PROXY_BASE}${endpoint}`, { headers: { Accept: 'application/json' } });
+  }
+  const revalidate = (options as { next?: { revalidate?: number } } | undefined)?.next?.revalidate ?? 0;
+  return fetchUpea(endpoint.replace(/^\/+/, ''), revalidate);
+}
+
 // Cliente HTTP base
 const apiClient = {
-  baseUrl: API_V2,
-  token: API_TOKEN,
   institucionId: INSTITUCION_ID,
 
   async fetch<T>(endpoint: string, options?: RequestInit): Promise<T> {
-    const url = `${this.baseUrl}${endpoint}`;
-    
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      ...(this.token ? { 'Authorization': `Bearer ${this.token}` } : {}),
-      ...(options?.headers as Record<string, string> | undefined),
-    };
-
-    const fetchOptions: RequestInit = {
-      ...options,
-      headers,
-    };
-    if (!fetchOptions.cache && !fetchOptions.next) {
-      fetchOptions.cache = 'no-store';
+    if (!isBrowser()) {
+      return this.fetchUncached<T>(endpoint, options);
     }
+
+    const cached = clientCache.get(endpoint);
+    if (cached && cached.expires > Date.now()) {
+      return structuredClone(await cached.promise) as T;
+    }
+
+    const promise = this.fetchUncached<T>(endpoint, options);
+    clientCache.set(endpoint, { promise, expires: Date.now() + CLIENT_CACHE_MS });
+    // Si falla, se quita de la caché para que el siguiente intento (p. ej. "Reintentar") vuelva a consultar.
+    promise.catch(() => clientCache.delete(endpoint));
+
+    return structuredClone(await promise) as T;
+  },
+
+  async fetchUncached<T>(endpoint: string, options?: RequestInit): Promise<T> {
+    const url = isBrowser() ? `${PROXY_BASE}${endpoint}` : endpoint;
 
     // 1) Error de red: no llegó ninguna respuesta del servidor.
     let response: Response;
     try {
-      response = await fetch(url, fetchOptions);
+      response = await requestUpea(endpoint, options);
     } catch (err) {
       serverStatus.set({
         isError: true,

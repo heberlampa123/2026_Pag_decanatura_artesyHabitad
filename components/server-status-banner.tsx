@@ -16,7 +16,7 @@ const BANNER_COPY: Record<ServerErrorKind, { badge: string; title: string; descr
     badge: 'Acceso denegado',
     title: 'La API rechazó la solicitud',
     description:
-      'El servidor de datos está en línea, pero no autorizó el acceso. Verifica el token (NEXT_PUBLIC_API_TOKEN) y que el dominio del portal esté autorizado en la API.',
+      'El servidor de datos está en línea, pero no autorizó el acceso. Verifica el token (UPEA_API_TOKEN) y que el dominio configurado en UPEA_API_ORIGIN esté autorizado en la API.',
   },
   server: {
     badge: 'Error del servidor',

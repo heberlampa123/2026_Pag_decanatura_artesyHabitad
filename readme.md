@@ -34,8 +34,17 @@ Variables principales en `.env`:
 
 - `NEXT_PUBLIC_API_BASE_URL=https://apiadministrador.upea.bo`
 - `NEXT_PUBLIC_API_V2=https://apiadministrador.upea.bo/api/v2`
-- `NEXT_PUBLIC_API_TOKEN=` *(Token Bearer si el entorno lo requiere)*
+- `UPEA_API_TOKEN=` *(Token Bearer de la API. **Solo servidor**: no lleva el prefijo `NEXT_PUBLIC_`, por lo que nunca se envía al navegador)*
+- `UPEA_API_ORIGIN=http://localhost:3000` *(Dominio autorizado por la API. En producción debe ser el dominio del portal, autorizado por el administrador de la API)*
 - `NEXT_PUBLIC_INSTITUCION_ID=63` *(Decanatura Área de Ciencias y Artes del Hábitat)*
+
+### Acceso a la API (proxy en el servidor)
+
+Los componentes del navegador **no** llaman directamente a `apiadministrador.upea.bo`. Llaman a la ruta interna `/api/upea/...` (`app/api/upea/[...path]/route.ts`), y es el servidor de Next.js el que agrega el token (`lib/upea-upstream.ts`). Así:
+
+- el token nunca aparece en el navegador (F12 → Network / Sources);
+- las respuestas se guardan en caché (5 min en el servidor, 60 s en el navegador) y las peticiones repetidas se agrupan en una sola;
+- el proxy solo permite los endpoints definidos en `ALLOWED_PATHS` (`lib/upea-upstream.ts`). Si se agrega una nueva llamada a la API, hay que añadir su ruta ahí.
 
 ---
 
